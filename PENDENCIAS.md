@@ -9,7 +9,6 @@
 | Desconto no Pix (%) | `src/config/store.ts` → `descontoPixPct` | 0% (sem desconto) |
 | Proteção UV de cada modelo | coluna `protecao_uv` (ou `protecaoUV` no seed) | "a confirmar com o fornecedor" |
 | Medidas (lente, ponte, haste) | coluna `medidas` | "a confirmar" |
-| Logo em vetor (SVG) | `public/marca/` (hoje máscaras PNG `nus-mask.png`, `sun-mask.png`) | PNG |
 | Fotos oficiais | `public/produtos/` (mesmo nome de arquivo) | fotos tratadas do catálogo |
 | CNPJ, WhatsApp e e-mail de contato | `src/config/store.ts` → `cnpj`, `whatsapp`, `email` | "a definir" |
 | O que vem na caixa (case, flanela?) | `src/components/ProductDetail.tsx` | "a definir" |

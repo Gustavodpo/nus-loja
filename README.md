@@ -61,6 +61,9 @@ src/
     admin/               ← painel
     api/                 ← rotas de servidor
   app/globals.css        ← CSS do mockup portado (classes .btn, .card, .pdp...)
+  app/icon.svg           ← favicon (sol amarelo no quadrado preto)
+public/marca/            ← logo oficial em SVG (nus.svg, sol.svg), usada como máscara CSS:
+                           .logo e .sun pintam na cor do texto (currentColor)
 supabase/
   schema.sql             ← tabelas products, orders, order_items (RLS ligado)
   seed.sql               ← os 10 modelos

@@ -60,8 +60,8 @@ img{display:block;max-width:100%}
 @media (min-width:1500px){:root{--gut:64px;--gutr:64px}}
 
 /* logo: máscara da logo oficial, pintável em qualquer cor */
-.logo{display:inline-block;aspect-ratio:1465/800;background:currentColor;-webkit-mask:url(/marca/nus-mask.png) center/contain no-repeat;mask:url(/marca/nus-mask.png) center/contain no-repeat}
-.sun{display:inline-block;aspect-ratio:955/845;background:currentColor;-webkit-mask:url(/marca/sun-mask.png) center/contain no-repeat;mask:url(/marca/sun-mask.png) center/contain no-repeat}
+.logo{display:inline-block;aspect-ratio:1436/762;background:currentColor;-webkit-mask:url(/marca/nus.svg) center/contain no-repeat;mask:url(/marca/nus.svg) center/contain no-repeat}
+.sun{display:inline-block;aspect-ratio:933/815;background:currentColor;-webkit-mask:url(/marca/sol.svg) center/contain no-repeat;mask:url(/marca/sol.svg) center/contain no-repeat}
 
 /* faixa de anúncios */
 .ann{background:var(--ink);color:var(--paper);font:500 12px/1 var(--f-ui);letter-spacing:.02em;overflow:hidden}
