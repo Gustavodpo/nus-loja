@@ -1,0 +1,76 @@
+-- =====================================================================
+-- NUS · esquema do banco (Supabase / Postgres)
+-- Rode no Supabase: SQL Editor > New query > cole este arquivo > Run.
+-- Depois rode supabase/seed.sql para cadastrar os 10 modelos.
+-- =====================================================================
+
+create extension if not exists pgcrypto;
+
+-- Produtos -------------------------------------------------------------
+create table if not exists public.products (
+  id              uuid primary key default gen_random_uuid(),
+  slug            text unique not null,
+  nome            text not null,
+  variante        text,
+  linha           text not null check (linha in ('casual', 'esportivo')),
+  formato         text not null,
+  armacao         text not null,
+  lente           text not null,
+  descricao       text not null default '',
+  imagem          text not null,          -- caminho em /public ou URL do Storage
+  imagem_alt      text,
+  cor             text not null default '#121212',
+  cor2            text,
+  preco_override  numeric(10,2),          -- null = usa o preço da linha (src/config/store.ts)
+  protecao_uv     text,                   -- PENDENTE: ex. "UV400"
+  medidas         text,                   -- PENDENTE: ex. "Lente 52 · Ponte 18 · Haste 145 mm"
+  ativo           boolean not null default true,
+  ordem           int not null default 0,
+  created_at      timestamptz not null default now()
+);
+
+-- Pedidos ----------------------------------------------------------------
+create table if not exists public.orders (
+  id                uuid primary key default gen_random_uuid(),
+  numero            bigint generated always as identity unique,   -- exibido como NUS-0001
+  status            text not null default 'aguardando_pagamento'
+                    check (status in ('aguardando_pagamento','pago','enviado','entregue','cancelado','recusado','expirado')),
+  metodo            text not null check (metodo in ('pix','cartao')),
+  parcelas          int not null default 1,
+  subtotal          numeric(10,2) not null,
+  desconto          numeric(10,2) not null default 0,
+  total             numeric(10,2) not null,
+  nome              text not null,
+  email             text not null,
+  telefone          text not null,
+  cpf               text not null,
+  endereco          jsonb not null,       -- {cep, rua, numero, complemento, bairro, cidade, uf}
+  payment_provider  text,
+  payment_id        text,
+  pix_payload       text,
+  pix_qr            text,                 -- PNG em base64 vindo do gateway
+  pix_expira_em     timestamptz,
+  rastreio          text,
+  created_at        timestamptz not null default now(),
+  paid_at           timestamptz,
+  shipped_at        timestamptz
+);
+create index if not exists orders_payment_id_idx on public.orders (payment_id);
+create index if not exists orders_status_idx on public.orders (status);
+
+create table if not exists public.order_items (
+  id          uuid primary key default gen_random_uuid(),
+  order_id    uuid not null references public.orders(id) on delete cascade,
+  slug        text not null,
+  nome        text not null,
+  qtd         int not null check (qtd > 0),
+  preco_unit  numeric(10,2) not null
+);
+create index if not exists order_items_order_idx on public.order_items (order_id);
+
+-- Segurança ------------------------------------------------------------
+-- RLS ligado e SEM policies públicas: só o servidor (service role) lê/escreve.
+-- O navegador nunca acessa essas tabelas direto.
+alter table public.products    enable row level security;
+alter table public.orders      enable row level security;
+alter table public.order_items enable row level security;

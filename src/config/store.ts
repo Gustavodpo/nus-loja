@@ -1,0 +1,55 @@
+/**
+ * Configuração comercial da loja NUS.
+ *
+ * Tudo que o time ainda está decidindo (preço, parcelas, desconto no Pix)
+ * fica aqui, num lugar só. Mudar um valor aqui muda o site inteiro e o
+ * valor cobrado no checkout (o servidor recalcula sempre a partir daqui).
+ */
+
+export type Linha = "casual" | "esportivo";
+
+export const STORE = {
+  nome: "NUS",
+
+  /**
+   * Modo de preço:
+   * - "por-linha": casual e esportivo com preços diferentes (precos.casual / precos.esportivo)
+   * - "unico": todos os modelos custam precoUnico
+   * PENDENTE: decisão do time (R$129/R$149 ou R$129 único).
+   */
+  modoPreco: "por-linha" as "por-linha" | "unico",
+  precos: { casual: 129, esportivo: 149 } satisfies Record<Linha, number>,
+  precoUnico: 129,
+
+  /** PENDENTE: número máximo de parcelas sem juros no cartão. */
+  parcelasMax: 3,
+
+  /**
+   * PENDENTE: desconto no Pix, em % (0 = sem desconto).
+   * Ex.: 5 => Pix sai 5% mais barato que o cartão.
+   */
+  descontoPixPct: 0,
+
+  /** Minutos até o Pix expirar (mostrado na página do pedido). */
+  pixExpiraMin: 30,
+
+  /** Dias para troca/devolução (CDC exige no mínimo 7 em compra online). */
+  diasTroca: 7,
+
+  /** Origem do envio (texto). */
+  origemEnvio: "Goiás",
+
+  /** PENDENTE: CNPJ e contato para rodapé. */
+  cnpj: "a definir",
+  whatsapp: "", // ex.: "5562900000000"
+  email: "", // ex.: "contato@nus.com.br"
+} as const;
+
+export function precoDaLinha(linha: Linha): number {
+  return STORE.modoPreco === "unico" ? STORE.precoUnico : STORE.precos[linha];
+}
+
+/** Valor do Pix aplicando o desconto configurado (arredondado a centavos). */
+export function valorPix(total: number): number {
+  return Math.round(total * (1 - STORE.descontoPixPct / 100) * 100) / 100;
+}

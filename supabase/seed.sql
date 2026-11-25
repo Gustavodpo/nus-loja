@@ -1,0 +1,13 @@
+-- Seed dos 10 modelos (gerado de src/data/products.ts). Pode rodar de novo: atualiza pelo slug.
+insert into public.products (slug,nome,variante,linha,formato,armacao,lente,descricao,imagem,imagem_alt,cor,cor2,ativo,ordem) values
+  ('hexa', 'Hexa', null, 'casual', 'Hexagonal', 'Preto brilho', 'Fumê', 'Hexagonal com rebites na frente. O preto que vai com tudo.', '/produtos/01-hexa.jpg', null, '#141414', null, true, 1),
+  ('noite', 'Noite', null, 'casual', 'Oval', 'Preto brilho', 'Fumê', 'Oval de linhas suaves, frente encorpada e haste reta.', '/produtos/02-noite.jpg', null, '#141414', null, true, 2),
+  ('diva', 'Diva', null, 'casual', 'Gatinho', 'Preto com detalhe dourado', 'Degradê fumê', 'Gatinho amplo com lente degradê e detalhe metálico nas hastes.', '/produtos/03-diva.jpg', null, '#141414', null, true, 3),
+  ('mel', 'Mel', null, 'casual', 'Oval', 'Caramelo translúcido', 'Marrom', 'Oval curvado em acetato caramelo. Lente marrom, clima de fim de tarde.', '/produtos/04-mel.jpg', null, '#B9652A', null, true, 4),
+  ('ambar', 'Âmbar', null, 'casual', 'Gatinho', 'Âmbar translúcido', 'Marrom', 'Gatinho fino em âmbar translúcido com lente marrom.', '/produtos/05-ambar.jpg', null, '#C27A3E', null, true, 5),
+  ('mare', 'Maré', null, 'casual', 'Redondo', 'Azul translúcido, hastes tartaruga', 'Fumê', 'Frente azul translúcida com hastes tartaruga. O mais colorido da linha.', '/produtos/06-mare.jpg', null, '#2F6FB5', '#6B4426', true, 6),
+  ('cristal', 'Cristal', null, 'casual', 'Quadrado', 'Transparente', 'Fumê', 'Quadrado em acetato cristal. Leve, limpo e com lente escura.', '/produtos/07-cristal.jpg', null, '#E7E7E2', null, true, 7),
+  ('pulse-preto', 'Pulse', 'Preto', 'esportivo', 'Máscara', 'Preto fosco', 'Espelhada escura', 'Máscara esportiva de lente única, frente vazada e haste longa.', '/produtos/08-pulse-preto.jpg', '/produtos/08-pulse-preto-lateral.jpg', '#1A1A1A', null, true, 8),
+  ('pulse-grafite', 'Pulse', 'Grafite', 'esportivo', 'Máscara', 'Grafite', 'Espelhada escura', 'Máscara esportiva de lente única em armação grafite.', '/produtos/09-pulse-grafite.jpg', '/produtos/09-pulse-grafite-lateral.jpg', '#8A8F96', null, true, 9),
+  ('pulse-neon', 'Pulse', 'Neon', 'esportivo', 'Máscara', 'Branco com rosa', 'Espelhada multicolor', 'Branco com detalhes rosa e lente espelhada multicolor. Impossível passar batido.', '/produtos/10-pulse-neon.jpg', null, '#F4F4F2', '#FF4FB0', true, 10)
+on conflict (slug) do update set nome=excluded.nome, variante=excluded.variante, linha=excluded.linha, formato=excluded.formato, armacao=excluded.armacao, lente=excluded.lente, descricao=excluded.descricao, imagem=excluded.imagem, imagem_alt=excluded.imagem_alt, cor=excluded.cor, cor2=excluded.cor2, ordem=excluded.ordem;

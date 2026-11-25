@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FORMATOS } from "@/data/products";
+import type { ProductView } from "@/lib/pricing";
+import { ProductCard } from "./ProductCard";
+
+type L = "todos" | "casual" | "esportivo";
+const TITULO: Record<L, string> = { todos: "Todos", casual: "Casual", esportivo: "Esportivo" };
+const HREF: Record<L, string> = { todos: "/colecao", casual: "/colecao/casual", esportivo: "/colecao/esportivo" };
+
+export function Collection({ linha, items, lead }: { linha: L; items: ProductView[]; lead: string }) {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const formato = sp.get("formato");
+  const list = items.filter((p) => (linha === "todos" || p.linha === linha) && (!formato || p.formato === formato));
+  const setFormato = (f: string | null) => {
+    const q = f && f !== formato ? `?formato=${encodeURIComponent(f)}` : "";
+    router.replace(HREF[linha] + q, { scroll: false });
+  };
+
+  return (
+    <>
+      <section className="col-hero wrap">
+        <div className="eyebrow">Coleção 2026</div>
+        <h1 className="display">{TITULO[linha]}<sup>{list.length}</sup></h1>
+        <p>{lead}</p>
+      </section>
+      <div className="filters">
+        <div className="wrap">
+          {(Object.keys(TITULO) as L[]).map((k) => (
+            <Link key={k} href={HREF[k] + (formato ? `?formato=${encodeURIComponent(formato)}` : "")} className={`fchip ${k === linha ? "on" : ""}`} style={{ display: "inline-flex", alignItems: "center" }}>
+              {TITULO[k]}
+            </Link>
+          ))}
+          <span className="fsep" />
+          {FORMATOS.map((f) => (
+            <button key={f} className={`fchip ${formato === f ? "on" : ""}`} onClick={() => setFormato(f)}>{f}</button>
+          ))}
+          <span className="fcount">{list.length} {list.length === 1 ? "modelo" : "modelos"}</span>
+        </div>
+      </div>
+      <section className="wrap" style={{ paddingBottom: 96 }}>
+        <div className="grid">
+          {list.length ? (
+            list.map((p, i) => <ProductCard key={p.slug} p={p} priority={i < 4} />)
+          ) : (
+            <div className="empty" style={{ gridColumn: "1/-1" }}>
+              Nenhum modelo {formato ? `no formato ${formato.toLowerCase()}` : ""} nessa linha.{" "}
+              <button className="link-arrow" onClick={() => setFormato(null)}>Limpar formato</button>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

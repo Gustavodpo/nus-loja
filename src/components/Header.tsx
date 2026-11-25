@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { STORE } from "@/config/store";
+import { useCart } from "./CartProvider";
+import { Icon, Logo, Sun } from "./icons";
+
+const AVISOS = [
+  "Frete grátis pra todo o Brasil",
+  "Pix ou cartão",
+  `Enviado de ${STORE.origemEnvio} pelos Correios`,
+  `${STORE.diasTroca} dias pra trocar ou devolver`,
+  "Coleção 2026 no ar",
+];
+
+export function Header() {
+  const { count, setOpen, bump } = useCart();
+  const path = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const badge = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  useEffect(() => setMenu(false), [path]);
+  useEffect(() => {
+    const b = badge.current;
+    if (!b || !bump) return;
+    b.classList.remove("pop");
+    void b.offsetWidth;
+    b.classList.add("pop");
+  }, [bump]);
+
+  const on = (href: string) => (path === href ? "on" : "");
+
+  return (
+    <>
+      <div className="ann" aria-label="Avisos">
+        <div className="ann-track">
+          {[0, 1].flatMap((k) =>
+            AVISOS.map((t) => (
+              <span key={k + t} aria-hidden={k === 1 || undefined}>
+                <i className="sun" />
+                {t}
+              </span>
+            )),
+          )}
+        </div>
+      </div>
+      <header className={`hd ${scrolled ? "scrolled" : ""}`}>
+        <div className="wrap">
+          <button className="icon-btn menu-btn" aria-label="Abrir menu" onClick={() => setMenu(true)}>
+            <Icon name="menu" />
+          </button>
+          <nav aria-label="Principal">
+            <Link href="/colecao" className={on("/colecao")}>Todos</Link>
+            <Link href="/colecao/casual" className={on("/colecao/casual")}>Casual</Link>
+            <Link href="/colecao/esportivo" className={on("/colecao/esportivo")}>Esportivo</Link>
+          </nav>
+          <Link className="brand" href="/" aria-label="NUS, página inicial">
+            <Logo />
+          </Link>
+          <div className="tools">
+            <Link className="icon-btn" aria-label="Ver todos os modelos" href="/colecao">
+              <Icon name="search" />
+            </Link>
+            <button className="icon-btn" aria-label="Abrir sacola" onClick={() => setOpen(true)}>
+              <Icon name="bag" />
+              <span ref={badge} className={`badge ${count > 0 ? "show" : ""}`}>{count}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className={`mnav ${menu ? "show" : ""}`} aria-hidden={!menu}>
+        <div className="mnav-top">
+          <Logo />
+          <button className="icon-btn" aria-label="Fechar menu" onClick={() => setMenu(false)} style={{ color: "var(--paper)" }}>
+            <Icon name="close" />
+          </button>
+        </div>
+        <nav>
+          <Link className="big" href="/colecao">Todos <small>10</small></Link>
+          <Link className="big" href="/colecao/casual">Casual <small>7</small></Link>
+          <Link className="big" href="/colecao/esportivo">Esportivo <small>3</small></Link>
+        </nav>
+        <div style={{ marginTop: "auto", color: "#A49D90", fontSize: 14, display: "flex", gap: 10, alignItems: "center" }}>
+          <Sun style={{ width: 20, color: "var(--sun)" }} /> Frete grátis pra todo o Brasil
+        </div>
+      </div>
+    </>
+  );
+}

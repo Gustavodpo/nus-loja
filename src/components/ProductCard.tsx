@@ -1,0 +1,29 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { brl } from "@/lib/format";
+import type { ProductView } from "@/lib/pricing";
+import { useCart } from "./CartProvider";
+import { Icon } from "./icons";
+
+export function ProductCard({ p, priority }: { p: ProductView; priority?: boolean }) {
+  const { add } = useCart();
+  return (
+    <article className="card">
+      <Link href={`/produto/${p.slug}`} className="card-img" aria-label={p.nomeCompleto}>
+        <Image src={p.imagem} alt={`Óculos ${p.nomeCompleto}`} fill sizes="(min-width:1200px) 25vw, (min-width:760px) 33vw, 50vw" className={p.imagemAlt ? "has-alt" : ""} priority={priority} />
+        {p.imagemAlt && <Image className="alt" src={p.imagemAlt} alt="" fill sizes="(min-width:1200px) 25vw, 33vw" />}
+        {p.linha === "esportivo" && <span className="chip dark">Esportivo</span>}
+      </Link>
+      <button className="quick" aria-label={`Adicionar ${p.nomeCompleto} à sacola`} onClick={() => add(p.slug)}>
+        <Icon name="plus" />
+      </button>
+      <Link href={`/produto/${p.slug}`} className="card-info">
+        <h3>{p.nomeCompleto}</h3>
+        <span className="price">{brl(p.preco)}</span>
+      </Link>
+      <div className="card-sub">{p.formato} · {p.armacao}</div>
+    </article>
+  );
+}

@@ -1,0 +1,7 @@
+# Netlify detecta Next.js e usa o runtime oficial (@netlify/plugin-nextjs) automaticamente.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

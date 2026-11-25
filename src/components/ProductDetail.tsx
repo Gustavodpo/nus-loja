@@ -1,0 +1,135 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { STORE } from "@/config/store";
+import { brl } from "@/lib/format";
+import type { ProductView } from "@/lib/pricing";
+import { useCart } from "./CartProvider";
+import { Icon } from "./icons";
+
+const swatch = (p: ProductView) =>
+  p.cor2 ? `linear-gradient(135deg,${p.cor} 55%,${p.cor2} 55%)` : p.cor;
+
+export function Gallery({ p }: { p: ProductView }) {
+  const imgs = [
+    { src: p.imagem, label: "Frente" },
+    ...(p.imagemAlt ? [{ src: p.imagemAlt, label: "Lateral" }] : []),
+    { src: p.imagem, label: "Detalhe da logo", detail: true },
+  ];
+  const [sel, setSel] = useState(0);
+  const [origin, setOrigin] = useState<string | undefined>();
+  const [hover, setHover] = useState(false);
+  const cur = imgs[sel];
+  const zoom = hover || cur.detail;
+
+  return (
+    <div className="gallery">
+      <div className="thumbs">
+        {imgs.map((m, i) => (
+          <button key={i} className={`thumb ${i === sel ? "on" : ""} ${m.detail ? "detail" : ""}`} aria-label={m.label} onClick={() => { setSel(i); setOrigin(m.detail ? "70% 46%" : undefined); }}>
+            <Image src={m.src} alt="" fill sizes="84px" />
+          </button>
+        ))}
+      </div>
+      <div
+        className={`g-main ${zoom ? "zoom" : ""}`}
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
+          setHover(true);
+        }}
+        onMouseLeave={() => { setHover(false); if (!cur.detail) setOrigin(undefined); }}
+      >
+        <Image src={cur.src} alt={`Óculos ${p.nomeCompleto}`} fill priority sizes="(min-width:980px) 55vw, 100vw" style={{ transformOrigin: origin }} />
+        <span className="g-hint">Passe o mouse pra ampliar</span>
+      </div>
+    </div>
+  );
+}
+
+export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] }) {
+  const { add, setOpen } = useCart();
+  const [q, setQ] = useState(1);
+  const btn = useRef<HTMLButtonElement>(null);
+  const [sticky, setSticky] = useState(false);
+
+  useEffect(() => {
+    const el = btn.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setSticky(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const parcela = STORE.parcelasMax > 1 ? `ou ${STORE.parcelasMax}x de ${brl(p.preco / STORE.parcelasMax)} sem juros no cartão` : "no cartão ou Pix";
+  const pix = STORE.descontoPixPct > 0 ? ` · ${STORE.descontoPixPct}% off no Pix` : "";
+
+  return (
+    <div className="buy">
+      <div className="buy-top">
+        <span className={`chip ${p.linha === "esportivo" ? "dark" : ""}`}>{p.linha === "casual" ? "Linha casual" : "Linha esportiva"}</span>
+        <span className="chip">{p.formato}</span>
+      </div>
+      <h1 className="display">
+        {p.nome}
+        {p.variante && <> <span className="serif" style={{ fontSize: ".7em" }}>{p.variante}</span></>}
+      </h1>
+      <p className="lead">{p.descricao}</p>
+      <div className="price-row">
+        <span className="big price">{brl(p.preco)}</span>
+        <small>{parcela}{pix}</small>
+      </div>
+      <div>
+        <div className="opt-label"><b>Cor</b><span>{p.variante ?? p.armacao}</span></div>
+        <div className="colors">
+          {familia.length > 1 ? (
+            familia.map((x) => (
+              <Link key={x.slug} href={`/produto/${x.slug}`} className={`color ${x.slug === p.slug ? "on" : ""}`} scroll={false}>
+                <span className="sw" style={{ background: swatch(x) }} />{x.variante}
+              </Link>
+            ))
+          ) : (
+            <span className="color on"><span className="sw" style={{ background: swatch(p) }} />{p.armacao.split(",")[0]}</span>
+          )}
+        </div>
+      </div>
+      <div className="buy-actions">
+        <div className="qty">
+          <button aria-label="Diminuir" onClick={() => setQ(Math.max(1, q - 1))}>−</button>
+          <output>{q}</output>
+          <button aria-label="Aumentar" onClick={() => setQ(Math.min(20, q + 1))}>+</button>
+        </div>
+        <button ref={btn} className="btn btn-ink block" onClick={() => { add(p.slug, q); setTimeout(() => setOpen(true), 350); }}>
+          Adicionar à sacola · {brl(p.preco * q)}
+        </button>
+      </div>
+      <div className="ship">
+        <div className="ship-row"><Icon name="truck" /><div><b>Frete grátis pra todo o Brasil</b><span>Postado pelos Correios saindo de {STORE.origemEnvio}, com código de rastreio por e-mail.</span></div></div>
+        <div className="ship-row"><Icon name="pix" /><div><b>Pix com aprovação na hora</b><span>Ou cartão de crédito. Pagamento seguro pela Asaas.</span></div></div>
+        <div className="ship-row"><Icon name="swap" /><div><b>{STORE.diasTroca} dias pra trocar ou devolver</b><span>Contados a partir do recebimento.</span></div></div>
+      </div>
+      <div className="acc">
+        <details open>
+          <summary>Detalhes<i /></summary>
+          <div className="body">
+            <dl className="spec">
+              <dt>Formato</dt><dd>{p.formato}</dd>
+              <dt>Armação</dt><dd>{p.armacao}</dd>
+              <dt>Lente</dt><dd>{p.lente}</dd>
+              <dt>Proteção UV</dt><dd style={p.protecaoUV ? undefined : { color: "var(--muted)" }}>{p.protecaoUV ?? "a confirmar com o fornecedor"}</dd>
+              <dt>Medidas</dt><dd style={p.medidas ? undefined : { color: "var(--muted)" }}>{p.medidas ?? "a confirmar (lente, ponte, haste)"}</dd>
+            </dl>
+          </div>
+        </details>
+        <details><summary>O que vem na caixa<i /></summary><div className="body">Óculos {p.nomeCompleto} e embalagem NUS. Itens extras (case, flanela) a definir.</div></details>
+        <details><summary>Cuidados<i /></summary><div className="body">Limpe com flanela seca ou levemente úmida. Evite deixar no painel do carro e guarde sempre com as lentes pra cima.</div></details>
+      </div>
+      <div className={`sticky-buy ${sticky ? "show" : ""}`}>
+        <div className="meta"><b>{p.nomeCompleto}</b><span>{brl(p.preco)} · frete grátis</span></div>
+        <button className="btn btn-ink" onClick={() => add(p.slug)}>Adicionar</button>
+      </div>
+    </div>
+  );
+}
