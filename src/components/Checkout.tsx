@@ -69,6 +69,30 @@ export function Checkout() {
     e.preventDefault();
     setErro(null);
     setEnviando(true);
+    if (process.env.NEXT_PUBLIC_PREVIEW === "1") {
+      // Prévia estática (sem servidor): simula o pedido no navegador.
+      if (!f.em || !f.nm || !f.cpf || !f.cep || !f.num) {
+        setErro("Preencha e-mail, nome, CPF, CEP e número (é uma prévia, pode inventar).");
+        setEnviando(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (metodo === "cartao" && onlyDigits(f.cc ?? "").endsWith("0000")) {
+        setErro("Cartão recusado (simulação: final 0000).");
+        setEnviando(false);
+        return;
+      }
+      try {
+        localStorage.setItem("nus-preview-pedido", JSON.stringify({
+          numero: Math.floor(Math.random() * 900) + 100, metodo, total, parcelas,
+          itens: itens.map((i) => ({ nome: i.p.nomeCompleto, qtd: i.qtd, preco: i.p.preco })),
+          pago: metodo === "cartao", criado: new Date().toISOString(),
+        }));
+      } catch { /* sem storage */ }
+      clear();
+      router.push("/pedido-preview/");
+      return;
+    }
     try {
       const [mm, aa] = (f.ccv ?? "").split("/");
       const res = await fetch("/api/checkout", {
