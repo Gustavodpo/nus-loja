@@ -21,6 +21,8 @@ export function Footer() {
               <li><Link href="/colecao">Todos os modelos</Link></li>
               <li><Link href="/colecao/casual">Casual</Link></li>
               <li><Link href="/colecao/esportivo">Esportivo</Link></li>
+              <li><Link href="/historia">Nossa história</Link></li>
+              {STORE.instagram && <li><a href={`https://instagram.com/${STORE.instagram}`} target="_blank" rel="noopener">Instagram @{STORE.instagram}</a></li>}
             </ul>
           </div>
           <div>
@@ -43,7 +45,7 @@ export function Footer() {
         <div className="ft-logo"><Logo /></div>
         <div className="ft-bottom">
           <span>© {new Date().getFullYear()} NUS Óculos. CNPJ {STORE.cnpj}.</span>
-          <span>Feito sob o sol de Goiás.</span>
+          <span>{STORE.assinatura}</span>
         </div>
       </div>
     </footer>

@@ -10,7 +10,7 @@ export default function Ajuda() {
       <h1 className="display">Tudo sobre seu pedido</h1>
 
       <h2 id="envio">Envio e prazos</h2>
-      <p>Todos os pedidos saem de {STORE.origemEnvio} pelos Correios, com frete grátis pra qualquer lugar do Brasil. Postamos em até 2 dias úteis depois da confirmação do pagamento e mandamos o código de rastreio por e-mail.</p>
+      <p>Todos os pedidos saem de {STORE.origemEnvio} pelos Correios, com frete grátis pra qualquer lugar do Brasil. Você recebe em até {STORE.prazoEntregaDias} dias depois da confirmação do pagamento, e mandamos o código de rastreio por e-mail.</p>
 
       <h2 id="trocas">Trocas e devoluções</h2>
       <p>Você tem {STORE.diasTroca} dias, contados a partir do recebimento, pra trocar ou devolver. O óculos precisa estar sem marcas de uso e na embalagem original. Fale com a gente pelo contato abaixo que mandamos as instruções de envio.</p>

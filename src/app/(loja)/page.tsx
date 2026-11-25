@@ -37,7 +37,7 @@ export default async function Home() {
             <h1 className="display">
               Feito pra <span className="serif">dias</span> de sol<Sun />
             </h1>
-            <p>Óculos de sol com cara própria, preço justo e frete grátis pra qualquer canto do Brasil. {precoTexto}</p>
+            <p>Óculos de sol com propósito: parte dos lucros vai pra caridade. Frete grátis pra qualquer canto do Brasil. {precoTexto}</p>
             <div className="hero-ctas">
               <Link href="/colecao/casual" className="btn btn-ink">Ver casual <Icon name="arrow" /></Link>
               <Link href="/colecao/esportivo" className="btn btn-line">Linha esportiva</Link>
@@ -56,8 +56,8 @@ export default async function Home() {
         <div className="wrap">
           <div className="prop"><b>Frete grátis</b><span>Já está no preço. Sem calculadora, sem surpresa no fim.</span></div>
           <div className="prop"><b>Pix ou cartão</b><span>Pagamento na hora, direto no site.</span></div>
-          <div className="prop"><b>Sai de {STORE.origemEnvio}</b><span>Postado pelos Correios com código de rastreio.</span></div>
-          <div className="prop"><b>{STORE.diasTroca} dias pra trocar</b><span>Não curtiu? A gente resolve.</span></div>
+          <div className="prop"><b>Até {STORE.prazoEntregaDias} dias</b><span>Pelos Correios, saindo de {STORE.origemEnvio}, com rastreio.</span></div>
+          <div className="prop"><b>Compra com propósito</b><span>Parte dos lucros vai pra instituições de caridade.</span></div>
         </div>
       </section>
 
@@ -92,13 +92,14 @@ export default async function Home() {
       <section className="mani">
         <Sun className="bigsun" />
         <div className="wrap">
-          <div className="eyebrow" style={{ color: "#7E776B" }}>NUS</div>
-          <h2 className="display">Do sol de Goiás<br />pro <em>Brasil inteiro.</em></h2>
-          <p>A NUS nasceu num lugar onde o sol não tira folga. Por isso cada modelo é pensado pra ser usado de verdade, no dia a dia, e chegar até você sem custo de frete.</p>
+          <div className="eyebrow" style={{ color: "#7E776B" }}>NUS · SUN</div>
+          <h2 className="display">Duas palavras.<br /><em>Uma entrega.</em></h2>
+          <p>NUS, porque Jesus se entregou por inteiro por nós, sem guardar nada para si. SUN, porque o sol é fonte de vida e luz. Começamos pelos óculos, e parte dos lucros vai para instituições de caridade.</p>
+          <div className="hero-ctas"><Link href="/historia" className="btn btn-sun">Conheça a história <Icon name="arrow" /></Link></div>
           <div className="facts">
-            <div><b>{all.length}</b><span>modelos na coleção</span></div>
+            <div><b>2019</b><span>quando tudo começou</span></div>
             <div><b>R$ 0</b><span>de frete, sempre</span></div>
-            <div><b>{STORE.diasTroca} dias</b><span>pra trocar</span></div>
+            <div><b>❤</b><span>parte do lucro vai pra caridade</span></div>
           </div>
         </div>
       </section>

@@ -10,9 +10,10 @@ import { Icon, Logo, Sun } from "./icons";
 const AVISOS = [
   "Frete grátis pra todo o Brasil",
   "Pix ou cartão",
-  `Enviado de ${STORE.origemEnvio} pelos Correios`,
+  `Receba em até ${STORE.prazoEntregaDias} dias`,
   `${STORE.diasTroca} dias pra trocar ou devolver`,
-  "Coleção 2026 no ar",
+  "Parte do lucro vai pra caridade",
+  STORE.assinatura,
 ];
 
 export function Header() {
@@ -62,6 +63,7 @@ export function Header() {
             <Link href="/colecao" className={on("/colecao")}>Todos</Link>
             <Link href="/colecao/casual" className={on("/colecao/casual")}>Casual</Link>
             <Link href="/colecao/esportivo" className={on("/colecao/esportivo")}>Esportivo</Link>
+            <Link href="/historia" className={on("/historia")}>História</Link>
           </nav>
           <Link className="brand" href="/" aria-label="NUS, página inicial">
             <Logo />
@@ -89,6 +91,7 @@ export function Header() {
           <Link className="big" href="/colecao">Todos <small>10</small></Link>
           <Link className="big" href="/colecao/casual">Casual <small>7</small></Link>
           <Link className="big" href="/colecao/esportivo">Esportivo <small>3</small></Link>
+          <Link className="big" href="/historia">História <small>2019</small></Link>
         </nav>
         <div style={{ marginTop: "auto", color: "#A49D90", fontSize: 14, display: "flex", gap: 10, alignItems: "center" }}>
           <Sun style={{ width: 20, color: "var(--sun)" }} /> Frete grátis pra todo o Brasil

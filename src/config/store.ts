@@ -36,12 +36,18 @@ export const STORE = {
   /** Dias para troca/devolução (CDC exige no mínimo 7 em compra online). */
   diasTroca: 7,
 
+  /** Prazo máximo de entrega, em dias (texto do site). */
+  prazoEntregaDias: 15,
+
   /** Origem do envio (texto). */
   origemEnvio: "Goiás",
 
   /** PENDENTE: CNPJ e contato para rodapé. */
   cnpj: "a definir",
-  whatsapp: "", // ex.: "5562900000000"
+  /** Frase-assinatura da marca. */
+  assinatura: "Seja luz. Seja entrega. Seja NUS!",
+  whatsapp: "5564992378836", // do link "Primeiros NUS"; confirmar se é o número oficial
+  instagram: "nus.br",
   email: "", // ex.: "contato@nus.com.br"
 } as const;
 

@@ -7,7 +7,7 @@ import { STORE } from "@/config/store";
 import { brl } from "@/lib/format";
 import type { ProductView } from "@/lib/pricing";
 import { useCart } from "./CartProvider";
-import { Icon } from "./icons";
+import { Icon, Sun } from "./icons";
 
 const swatch = (p: ProductView) =>
   p.cor2 ? `linear-gradient(135deg,${p.cor} 55%,${p.cor2} 55%)` : p.cor;
@@ -106,9 +106,10 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
         </button>
       </div>
       <div className="ship">
-        <div className="ship-row"><Icon name="truck" /><div><b>Frete grátis pra todo o Brasil</b><span>Postado pelos Correios saindo de {STORE.origemEnvio}, com código de rastreio por e-mail.</span></div></div>
+        <div className="ship-row"><Icon name="truck" /><div><b>Frete grátis pra todo o Brasil</b><span>Receba em até {STORE.prazoEntregaDias} dias, pelos Correios, com código de rastreio.</span></div></div>
         <div className="ship-row"><Icon name="pix" /><div><b>Pix com aprovação na hora</b><span>Ou cartão de crédito. Pagamento seguro pela Asaas.</span></div></div>
         <div className="ship-row"><Icon name="swap" /><div><b>{STORE.diasTroca} dias pra trocar ou devolver</b><span>Contados a partir do recebimento.</span></div></div>
+        <div className="ship-row"><Sun style={{ width: 22, flex: "none", color: "var(--sun-deep)" }} /><div><b>Compra com propósito</b><span>Parte dos lucros vai pra instituições de caridade.</span></div></div>
       </div>
       <div className="acc">
         <details open>

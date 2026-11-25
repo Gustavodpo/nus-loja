@@ -198,7 +198,7 @@ export function Checkout() {
         )}
         <div className="sum-row total"><span>Total</span><span className="price">{brl(total)}</span></div>
         <div className="ship" style={{ background: "var(--sand)" }}>
-          <div className="ship-row"><Icon name="truck" /><div><b>Chega pelos Correios</b><span>Você recebe o rastreio por e-mail e WhatsApp assim que postarmos.</span></div></div>
+          <div className="ship-row"><Icon name="truck" /><div><b>Chega pelos Correios</b><span>Em até {STORE.prazoEntregaDias} dias. Você recebe o rastreio por e-mail e WhatsApp assim que postarmos.</span></div></div>
         </div>
       </aside>
     </main>

@@ -486,3 +486,15 @@ img{display:block;max-width:100%}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .ann-track{animation:none}
 }
+
+/* ============ HISTÓRIA (v0) ============ */
+.story{display:grid;gap:0}
+.story-block{padding-block:40px;border-top:1px solid var(--line);display:grid;gap:14px;max-width:880px}
+.story-block .h2{margin:0}
+.story-block p{margin:0;color:var(--muted);font-size:17px;max-width:56ch}
+.story-names{display:grid;gap:14px;margin-top:6px}
+@media (min-width:700px){.story-names{grid-template-columns:1fr 1fr}}
+.story-names>div{background:var(--paper);border-radius:24px;padding:22px;display:grid;gap:8px}
+.story-names b{font-size:56px;line-height:1;display:flex;align-items:center;gap:10px}
+.story-names b .sun{width:44px;color:var(--sun-deep)}
+.story-kicker{font-family:var(--f-accent);font-style:italic;font-size:26px!important;color:var(--ink)!important}
