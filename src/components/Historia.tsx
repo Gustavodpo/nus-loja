@@ -11,7 +11,7 @@ export function Historia() {
       <section className="story-block">
         <div className="eyebrow">A história</div>
         <h2 className="h2">Nasceu no coração. <span className="serif">Em 2019.</span></h2>
-        <p>A NUS é um projeto que nasceu em 2019 e passou anos sendo pensado antes de sair do papel. Agora chegou a hora.</p>
+        <p>A NUS é uma ideia que nasceu em 2019 e foi amadurecendo com calma até sair do papel. Uma marca de óculos com propósito.</p>
       </section>
 
       <section className="story-block">

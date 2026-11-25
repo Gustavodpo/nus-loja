@@ -10,9 +10,7 @@
 | Proteção UV de cada modelo | coluna `protecao_uv` (ou `protecaoUV` no seed) | "a confirmar com o fornecedor" |
 | Medidas (lente, ponte, haste) | coluna `medidas` | "a confirmar" |
 | Fotos oficiais (Caique: chegam na semana de 25/11) | `public/produtos/` (mesmo nome de arquivo) | fotos tratadas do catálogo |
-| CNPJ e e-mail de contato | `src/config/store.ts` → `cnpj`, `email` | "a definir" |
-| Confirmar WhatsApp oficial | `src/config/store.ts` → `whatsapp` | 5564992378836 (tirado da página "Primeiros NUS") |
-| Nomes e preços: a página "Primeiros NUS" usa coleções Solis/Vanguard/Aurora (R$139,99/159,99/149,99); o site usa os nomes do catálogo (Hexa, Diva, Pulse...) e 129/149 | `src/data/products.ts` e `src/config/store.ts` | nomes e preços do catálogo |
+| CNPJ, WhatsApp e e-mail de contato | `src/config/store.ts` → `cnpj`, `whatsapp`, `email` | "a definir" |
 | O que vem na caixa (case, flanela?) | `src/components/ProductDetail.tsx` | "a definir" |
 | Prazo de postagem e política de troca final | `src/app/(loja)/ajuda/page.tsx` | texto provisório |
 | Conta Asaas (Caique, CPF) + chave sandbox | variáveis no Netlify | modo simulado |

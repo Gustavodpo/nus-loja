@@ -34,7 +34,7 @@ Sem nenhuma variável configurada, a loja já funciona de ponta a ponta:
 | `/pedido/[id]` | QR Pix + copia e cola, contador, atualiza sozinho quando paga; status do pedido |
 | `/admin` | Lista de pedidos, filtro por status, mudar status e salvar código de rastreio |
 | `/historia` | A história da marca (NUS/SUN, propósito, caridade) |
-| `/convite` | Destino do QR code no óculos: só a história + "Indique 5 amigos" (WhatsApp/copiar link), sem modelos |
+| `/convite` | Destino do QR code no óculos: só a história + "Passe a luz adiante" (indicar 5 amigos) (WhatsApp/copiar link), sem modelos |
 | `/ajuda` | Envio, trocas, cuidados, contato (textos provisórios) |
 | `POST /api/checkout` | Valida (zod, CPF), **recalcula o preço no servidor**, cria pedido e cobrança |
 | `GET /api/pedidos/[id]` | Status (usado pelo polling do Pix) |

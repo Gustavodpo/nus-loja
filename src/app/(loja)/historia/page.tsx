@@ -12,7 +12,7 @@ export default function Page() {
     <>
       <section className="col-hero wrap">
         <div className="eyebrow">Sobre a NUS</div>
-        <h1 className="display">Você faz parte de algo <span className="serif">maior</span></h1>
+        <h1 className="display">Mais que <span className="serif">óculos</span></h1>
       </section>
       <div className="wrap" style={{ paddingBottom: 96 }}>
         <Historia />
