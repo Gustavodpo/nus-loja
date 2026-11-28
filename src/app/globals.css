@@ -498,3 +498,15 @@ img{display:block;max-width:100%}
 .story-names b{font-size:56px;line-height:1;display:flex;align-items:center;gap:10px}
 .story-names b .sun{width:44px;color:var(--sun-deep)}
 .story-kicker{font-family:var(--f-accent);font-style:italic;font-size:26px!important;color:var(--ink)!important}
+
+/* ---------- WhatsApp flutuante (suporte) ---------- */
+.wa-fab{position:fixed;right:calc(var(--gutr) + 4px);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:bottom .4s var(--ease)}
+body:has(.sticky-buy.show) .wa-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.wa-btn{width:58px;height:58px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(18,18,18,.22);transition:transform .25s var(--ease)}
+.wa-btn:hover{transform:scale(1.06)}
+.wa-balao{position:relative;width:min(280px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 12px 32px rgba(18,18,18,.16);display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4;animation:wa-in .4s var(--ease)}
+.wa-balao b{font-family:var(--f-display);font-size:17px;letter-spacing:-.01em;padding-right:18px}
+.wa-balao span{color:var(--muted)}
+.wa-balao a{margin-top:6px;align-self:flex-start;background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:99px;font-weight:600;font-size:13px}
+.wa-x{position:absolute;top:8px;right:10px;font-size:20px;line-height:1;color:var(--muted);padding:4px}
+@keyframes wa-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
