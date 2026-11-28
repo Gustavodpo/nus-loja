@@ -1,7 +1,10 @@
-# Netlify detecta Next.js e usa o runtime oficial (@netlify/plugin-nextjs) automaticamente.
+# Next.js na Netlify: o runtime oficial gera as funções de servidor (API, páginas dinâmicas).
 [build]
   command = "npm run build"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
