@@ -35,7 +35,7 @@ export function WhatsAppFab() {
       {balao && (
         <div className="wa-balao" role="status">
           <button className="wa-x" onClick={fechar} aria-label="Fechar">×</button>
-          <b>Dúvida sobre o seu NUS?</b>
+          <b>Dúvidas? Entre em contato</b>
           <span>Fala com a gente no WhatsApp, a gente responde rapidinho.</span>
           <a href={href} target="_blank" rel="noopener" onClick={fechar}>Chamar no WhatsApp</a>
         </div>
