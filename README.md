@@ -1,4 +1,4 @@
-# NUS · loja v0
+ BORA LA!!! JESUS SALVA # NUS · loja v0
 
 Loja própria da NUS (óculos de sol). Primeira versão funcional, construída a partir do
 mockup aprovado (`site/mockup-v1` na pasta do projeto).
