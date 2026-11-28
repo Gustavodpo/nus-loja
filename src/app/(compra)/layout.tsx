@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon, Logo } from "@/components/icons";
+import { WhatsAppFab } from "@/components/WhatsAppFab";
 
 /** Checkout e pedido: cabeçalho enxuto, sem menu, como no mockup. */
 export default function CompraLayout({ children }: { children: React.ReactNode }) {
@@ -12,6 +13,7 @@ export default function CompraLayout({ children }: { children: React.ReactNode }
         </div>
       </header>
       {children}
+      <WhatsAppFab />
     </>
   );
 }

@@ -46,7 +46,13 @@ export const STORE = {
   cnpj: "a definir",
   /** Frase-assinatura da marca. */
   assinatura: "Seja luz. Seja entrega. Seja NUS!",
-  whatsapp: "", // ex.: "5562900000000"
+  /**
+   * WhatsApp do suporte (só dígitos, com 55 + DDD). Provisório: número do Gusta.
+   * Pode ser trocado sem mexer no código pela variável NEXT_PUBLIC_WHATSAPP na Netlify.
+   */
+  whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP || "5564992471535").replace(/\D/g, ""),
+  /** Mensagem que já vem escrita quando o cliente abre o WhatsApp. */
+  whatsappMensagem: "Oi, NUS! Vim pelo site e queria tirar uma dúvida.",
   instagram: "nus.br",
   email: "", // ex.: "contato@nus.com.br"
 } as const;
