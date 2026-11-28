@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { ProductCard } from "@/components/ProductCard";
 import { BuyBox, Gallery } from "@/components/ProductDetail";
-import { getProducts } from "@/lib/catalog";
+import { getProducts, getProductsCompra } from "@/lib/catalog";
 import { brl } from "@/lib/format";
 import { toView } from "@/lib/pricing";
 
@@ -15,8 +15,9 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const p = (await getProducts()).map(toView).find((x) => x.slug === slug);
+  const p = (await getProductsCompra()).map(toView).find((x) => x.slug === slug);
   if (!p) return {};
+  if (p.slug === "teste-pagamento") return { title: p.nomeCompleto, robots: { index: false, follow: false } };
   return {
     title: p.nomeCompleto,
     description: `${p.descricao} ${brl(p.preco)} com frete grátis.`,
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const all = (await getProducts()).map(toView);
-  const p = all.find((x) => x.slug === slug);
+  const p = (await getProductsCompra()).map(toView).find((x) => x.slug === slug);
   if (!p) notFound();
   const familia = p.variante ? all.filter((x) => x.nome === p.nome) : [p];
   const related = all.filter((x) => x.slug !== p.slug && (x.linha === p.linha || x.formato === p.formato)).slice(0, 4);

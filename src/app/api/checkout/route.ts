@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { STORE } from "@/config/store";
-import { getProducts } from "@/lib/catalog";
+import { getProductsCompra } from "@/lib/catalog";
 import { onlyDigits } from "@/lib/format";
 import { codigoPedido, createOrder, marcarPago, updateOrder } from "@/lib/orders";
 import { payments } from "@/lib/payments";
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ erro: "Preencha os dados do cartão" }, { status: 400 });
   }
 
-  const totais = calcularTotais(d.itens, await getProducts());
+  const totais = calcularTotais(d.itens, await getProductsCompra());
   if (!totais.itens.length) return NextResponse.json({ erro: "Sacola vazia" }, { status: 400 });
 
   const parcelas = d.metodo === "cartao" ? Math.min(d.parcelas, STORE.parcelasMax) : 1;

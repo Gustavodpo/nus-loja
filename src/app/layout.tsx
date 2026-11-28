@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
-import { getProducts } from "@/lib/catalog";
+import { getProductsCompra } from "@/lib/catalog";
 import { env } from "@/lib/env";
 import { toView } from "@/lib/pricing";
 import "./globals.css";
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#121212", viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const catalog = (await getProducts()).map(toView);
+  const catalog = (await getProductsCompra()).map(toView);
   return (
     <html lang="pt-BR" className={`${bricolage.variable} ${instrument.variable} ${geist.variable} ${geistMono.variable}`}>
       <body>
