@@ -6,14 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { STORE } from "@/config/store";
 import { brl } from "@/lib/format";
 import type { ProductView } from "@/lib/pricing";
+import { MODELOS_3D } from "@/data/modelos3d";
 import { useCart } from "./CartProvider";
+import { Viewer3D } from "./Viewer3D";
 import { Icon, Sun } from "./icons";
 
 const swatch = (p: ProductView) =>
   p.cor2 ? `linear-gradient(135deg,${p.cor} 55%,${p.cor2} 55%)` : p.cor;
 
 export function Gallery({ p }: { p: ProductView }) {
-  const imgs = [
+  const modelo = MODELOS_3D[p.slug];
+  const imgs: { src: string; label: string; detail?: boolean; tresD?: boolean }[] = [
+    ...(modelo ? [{ src: p.imagem, label: "Ver em 3D", tresD: true }] : []),
     { src: p.imagem, label: "Frente" },
     ...(p.imagemAlt ? [{ src: p.imagemAlt, label: "Lateral" }] : []),
     { src: p.imagem, label: "Detalhe da logo", detail: true },
@@ -30,9 +34,15 @@ export function Gallery({ p }: { p: ProductView }) {
         {imgs.map((m, i) => (
           <button key={i} className={`thumb ${i === sel ? "on" : ""} ${m.detail ? "detail" : ""}`} aria-label={m.label} onClick={() => { setSel(i); setOrigin(m.detail ? "70% 46%" : undefined); }}>
             <Image src={m.src} alt="" fill sizes="84px" />
+            {m.tresD && <span className="thumb-3d">3D</span>}
           </button>
         ))}
       </div>
+      {cur.tresD && modelo ? (
+        <div className="g-main g-3d">
+          <Viewer3D src={modelo} alt={`Óculos ${p.nomeCompleto} em 3D`} />
+        </div>
+      ) : (
       <div
         className={`g-main ${zoom ? "zoom" : ""}`}
         onMouseMove={(e) => {
@@ -45,6 +55,7 @@ export function Gallery({ p }: { p: ProductView }) {
         <Image src={cur.src} alt={`Óculos ${p.nomeCompleto}`} fill priority sizes="(min-width:980px) 55vw, 100vw" style={{ transformOrigin: origin }} />
         <span className="g-hint">Passe o mouse pra ampliar</span>
       </div>
+      )}
     </div>
   );
 }
