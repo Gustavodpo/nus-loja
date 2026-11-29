@@ -119,6 +119,8 @@ componente que precisasse); dá pra adicionar com `npx shadcn@latest init` quand
 1. *Add new site* > importe o repositório. O `netlify.toml` já está pronto (Next.js é detectado sozinho).
 2. Site configuration > Environment variables: todas as do `.env.example`.
 3. Deploy.
+4. Domínio: **sejanus.com.br** (registrado na Hostinger). DNS: `A @ 75.2.60.5` e `CNAME www sejanus.netlify.app`.
+   `NEXT_PUBLIC_SITE_URL=https://sejanus.com.br` no contexto production. Webhook do Asaas: `https://sejanus.com.br/api/webhooks/asaas`.
 
 > Em produção **é obrigatório** configurar o Supabase: sem ele os pedidos ficam em memória
 > e se perdem entre as funções serverless.
