@@ -595,3 +595,24 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 /* três coleções */
 @media (min-width:900px){.tiles-3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles-3 .tile-txt h3{font-size:clamp(40px,4.6vw,76px)}}
 @media (max-width:899px){.h3d-type{display:none}}
+
+/* ===== Home: campanha "Seja NUS!" ===== */
+.camp{background:var(--ink);color:var(--paper);padding-block:72px 64px;overflow:hidden}
+.camp-head{display:grid;gap:18px;margin-bottom:32px}
+.camp-head .eyebrow{color:var(--sun)}
+.camp-head h2{font-size:clamp(56px,10vw,160px);color:var(--paper);margin:0}
+.camp-head h2 em{font-style:normal;color:var(--sun)}
+.camp-head p{color:#BDB6A8;font-size:17px;max-width:40ch;margin:0}
+.camp-rail{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--gut) var(--gutr);scroll-padding-inline:var(--gut);scrollbar-width:none}
+.camp-rail::-webkit-scrollbar{display:none}
+.camp-item{position:relative;aspect-ratio:2/3;border-radius:22px;overflow:hidden;scroll-snap-align:start;background:#1c1c1c}
+.camp-item img{object-fit:cover;transition:transform 1.2s var(--ease)}
+.camp-item:hover img{transform:scale(1.05)}
+.camp-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+@media (min-width:760px){.camp-rail{grid-auto-columns:31%}.camp-head{grid-template-columns:1fr auto;align-items:end}}
+@media (min-width:1200px){
+  .camp{padding-block:112px 96px}
+  .camp-rail{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}
+  .camp-item:nth-child(even){transform:translateY(36px)}
+  .camp-ctas{margin-top:72px}
+}
