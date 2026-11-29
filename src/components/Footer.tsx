@@ -19,9 +19,10 @@ export function Footer() {
             <h4>Loja</h4>
             <ul>
               <li><Link href="/colecao">Todos os modelos</Link></li>
-              <li><Link href="/colecao/casual">Casual</Link></li>
-              <li><Link href="/colecao/esportivo">Esportivo</Link></li>
               <li><Link href="/historia">Nossa história</Link></li>
+              <li><Link href="/colecao/solis">Coleção Solis</Link></li>
+              <li><Link href="/colecao/aurora">Coleção Aurora</Link></li>
+              <li><Link href="/colecao/vanguard">Coleção Vanguard</Link></li>
               {STORE.instagram && <li><a href={`https://instagram.com/${STORE.instagram}`} target="_blank" rel="noopener">Instagram @{STORE.instagram}</a></li>}
             </ul>
           </div>

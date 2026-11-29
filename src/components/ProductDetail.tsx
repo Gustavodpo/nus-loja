@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { STORE } from "@/config/store";
+import { COLECOES, STORE } from "@/config/store";
 import { brl } from "@/lib/format";
 import type { ProductView } from "@/lib/pricing";
 import { MODELOS_3D } from "@/data/modelos3d";
@@ -80,7 +80,7 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
   return (
     <div className="buy">
       <div className="buy-top">
-        <span className={`chip ${p.linha === "esportivo" ? "dark" : ""}`}>{p.linha === "casual" ? "Linha casual" : "Linha esportiva"}</span>
+        <span className={`chip ${p.linha === "esportivo" ? "dark" : ""}`}>{p.colecao ? `Coleção ${COLECOES[p.colecao].nome}` : p.linha === "casual" ? "Linha casual" : "Linha esportiva"}</span>
         <span className="chip">{p.formato}</span>
       </div>
       <h1 className="display">
@@ -89,6 +89,7 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
       </h1>
       <p className="lead">{p.descricao}</p>
       <div className="price-row">
+        {p.precoAntigo && <s className="de">{brl(p.precoAntigo)}</s>}
         <span className="big price">{brl(p.preco)}</span>
         <small>{parcela}{pix}</small>
       </div>
@@ -139,7 +140,7 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
         <details><summary>Cuidados<i /></summary><div className="body">Limpe com flanela seca ou levemente úmida. Evite deixar no painel do carro e guarde sempre com as lentes pra cima.</div></details>
       </div>
       <div className={`sticky-buy ${sticky ? "show" : ""}`}>
-        <div className="meta"><b>{p.nomeCompleto}</b><span>{brl(p.preco)} · frete grátis</span></div>
+        <div className="meta"><b>{p.nomeCompleto}</b><span>{p.precoAntigo && <s className="de">{brl(p.precoAntigo)}</s>}{brl(p.preco)} · frete grátis</span></div>
         <button className="btn btn-ink" onClick={() => add(p.slug)}>Adicionar</button>
       </div>
     </div>

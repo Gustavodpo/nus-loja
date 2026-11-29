@@ -1,11 +1,15 @@
-import { precoDaLinha, STORE, valorPix } from "@/config/store";
+import { COLECOES, precoDaLinha, STORE, valorPix } from "@/config/store";
 import type { Product } from "@/data/products";
 
 export const nomeCompleto = (p: Pick<Product, "nome" | "variante">) =>
   p.variante ? `${p.nome} ${p.variante}` : p.nome;
 
-export const precoDe = (p: Pick<Product, "linha" | "precoOverride">) =>
-  p.precoOverride ?? precoDaLinha(p.linha);
+export const precoDe = (p: Pick<Product, "linha" | "precoOverride" | "colecao">) =>
+  p.precoOverride ?? (p.colecao ? COLECOES[p.colecao].preco : precoDaLinha(p.linha));
+
+/** Preço "de" (riscado), quando a coleção tem um. */
+export const precoAntigo = (p: Pick<Product, "colecao" | "precoOverride">) =>
+  p.colecao && !p.precoOverride ? COLECOES[p.colecao].precoDe : null;
 
 export type CartLine = { slug: string; qtd: number };
 
@@ -38,5 +42,5 @@ export const parcelasTexto = (total: number) =>
     : "";
 
 /** Produto pronto para a UI (preço já resolvido pela config). */
-export type ProductView = Product & { preco: number; nomeCompleto: string };
-export const toView = (p: Product): ProductView => ({ ...p, preco: precoDe(p), nomeCompleto: nomeCompleto(p) });
+export type ProductView = Product & { preco: number; precoAntigo: number | null; nomeCompleto: string };
+export const toView = (p: Product): ProductView => ({ ...p, preco: precoDe(p), precoAntigo: precoAntigo(p), nomeCompleto: nomeCompleto(p) });

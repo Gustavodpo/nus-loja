@@ -1,3 +1,4 @@
+import { COLECOES } from "@/config/store";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
@@ -48,7 +49,7 @@ export default async function ProductPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="wrap crumbs">
         <Link href="/">Início</Link>/
-        <Link href={`/colecao/${p.linha}`}>{p.linha === "casual" ? "Casual" : "Esportivo"}</Link>/
+        {p.colecao ? <Link href={`/colecao/${p.colecao}`}>{COLECOES[p.colecao].nome}</Link> : <Link href="/colecao">Coleção</Link>}/
         <span style={{ color: "var(--ink)" }}>{p.nomeCompleto}</span>
       </div>
       <section className="wrap pdp">
