@@ -12,15 +12,6 @@ import { toView } from "@/lib/pricing";
 const DESTAQUE: Record<Colecao, string> = { solis: "solis-4", aurora: "aurora-1", vanguard: "vanguard-2" };
 /** Foto do card de cada coleção. */
 const CAPA: Record<Colecao, string> = { solis: "/produtos/04-mel.jpg", aurora: "/produtos/06-mare.jpg", vanguard: "/produtos/08-pulse-preto-lateral.jpg" };
-/** Fotos da campanha "Seja NUS!" (Solis 2 caramelo e Solis 3 preto). */
-const CAMPANHA: [number, string, string][] = [
-  [1, "solis-2", "Seja: Solis 2 e Solis 3 lado a lado em fundo escuro"],
-  [2, "solis-2", "Seja NUS!: Solis 2 e Solis 3 em fundo claro"],
-  [3, "solis-3", "Seja luz. Seja entrega. Seja NUS!"],
-  [4, "solis-3", "Solis 3 preto sobre mármore escuro"],
-  [5, "solis-3", "Solis 3 preto ao pôr do sol"],
-  [6, "solis-3", "Solis 3 preto sobre concreto"],
-];
 const MAIS_PEDIDOS = ["solis-4", "vanguard-1", "aurora-1", "solis-3", "aurora-2", "vanguard-2", "aurora-5", "solis-1"];
 const FORMATOS: [string, string, string][] = [
   ["Gatinho", "solis-1", "Solis 1 e 4"],
@@ -70,29 +61,6 @@ export default async function Home() {
           </div>
         </div>
         <p className="hist-sign wrap">{STORE.assinatura}</p>
-      </section>
-
-      <section className="camp">
-        <div className="wrap">
-          <div className="camp-head">
-            <div>
-              <div className="eyebrow">Campanha</div>
-              <h2 className="display">Seja <em>NUS!</em></h2>
-            </div>
-            <p>Solis 2 e Solis 3, os ovais que abrem a campanha. No mármore, no concreto e no pôr do sol.</p>
-          </div>
-        </div>
-        <div className="camp-rail">
-          {CAMPANHA.map(([n, slug, alt]) => (
-            <Link key={n} href={`/produto/${slug}`} className="camp-item">
-              <Image src={`/campanha/seja-nus-${n}.jpg`} alt={alt} fill sizes="(min-width:1200px) 17vw, (min-width:760px) 30vw, 72vw" />
-            </Link>
-          ))}
-        </div>
-        <div className="wrap camp-ctas">
-          <Link href="/produto/solis-2" className="btn btn-sun">Ver Solis 2 <Icon name="arrow" /></Link>
-          <Link href="/produto/solis-3" className="btn btn-ghost">Ver Solis 3</Link>
-        </div>
       </section>
 
       <section className="sec">
