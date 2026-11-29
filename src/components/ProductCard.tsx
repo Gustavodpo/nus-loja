@@ -21,7 +21,7 @@ export function ProductCard({ p, priority }: { p: ProductView; priority?: boolea
       </button>
       <Link href={`/produto/${p.slug}`} className="card-info">
         <h3>{p.nomeCompleto}</h3>
-        <span className="price">{brl(p.preco)}</span>
+        <span className="price">{p.precoAntigo && <s className="de">{brl(p.precoAntigo)}</s>}{brl(p.preco)}</span>
       </Link>
       <div className="card-sub">{p.formato} · {p.armacao}</div>
     </article>

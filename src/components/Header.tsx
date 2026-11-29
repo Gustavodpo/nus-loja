@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { STORE } from "@/config/store";
+import { COLECOES, STORE, type Colecao } from "@/config/store";
+import { PRODUCTS } from "@/data/products";
 import { useCart } from "./CartProvider";
 import { Icon, Logo, Sun } from "./icons";
 
@@ -15,6 +16,10 @@ const AVISOS = [
   "Parte do lucro vai pra caridade",
   STORE.assinatura,
 ];
+
+const ativos = PRODUCTS.filter((p) => p.ativo);
+const conta = (c: Colecao) => ativos.filter((p) => p.colecao === c).length;
+const COLS = Object.keys(COLECOES) as Colecao[];
 
 export function Header() {
   const { count, setOpen, bump } = useCart();
@@ -60,10 +65,11 @@ export function Header() {
             <Icon name="menu" />
           </button>
           <nav aria-label="Principal">
-            <Link href="/colecao" className={on("/colecao")}>Todos</Link>
-            <Link href="/colecao/casual" className={on("/colecao/casual")}>Casual</Link>
-            <Link href="/colecao/esportivo" className={on("/colecao/esportivo")}>Esportivo</Link>
             <Link href="/historia" className={on("/historia")}>História</Link>
+            {COLS.map((c) => (
+              <Link key={c} href={`/colecao/${c}`} className={on(`/colecao/${c}`)}>{COLECOES[c].nome}</Link>
+            ))}
+            <Link href="/colecao" className={on("/colecao")}>Todos</Link>
           </nav>
           <Link className="brand" href="/" aria-label="NUS, página inicial">
             <Logo />
@@ -88,10 +94,11 @@ export function Header() {
           </button>
         </div>
         <nav>
-          <Link className="big" href="/colecao">Todos <small>10</small></Link>
-          <Link className="big" href="/colecao/casual">Casual <small>7</small></Link>
-          <Link className="big" href="/colecao/esportivo">Esportivo <small>3</small></Link>
           <Link className="big" href="/historia">História <small>2019</small></Link>
+          {COLS.map((c) => (
+            <Link key={c} className="big" href={`/colecao/${c}`}>{COLECOES[c].nome} <small>{conta(c)}</small></Link>
+          ))}
+          <Link className="big" href="/colecao">Todos <small>{ativos.length}</small></Link>
         </nav>
         <div style={{ marginTop: "auto", color: "#A49D90", fontSize: 14, display: "flex", gap: 10, alignItems: "center" }}>
           <Sun style={{ width: 20, color: "var(--sun)" }} /> Frete grátis pra todo o Brasil

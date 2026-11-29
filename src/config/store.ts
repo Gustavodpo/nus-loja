@@ -7,6 +7,14 @@
  */
 
 export type Linha = "casual" | "esportivo";
+export type Colecao = "solis" | "aurora" | "vanguard";
+
+/** Coleções: preço "por" (cobrado) e "de" (riscado). Em até 3x sem juros. */
+export const COLECOES: Record<Colecao, { nome: string; preco: number; precoDe: number; linha: Linha; resumo: string }> = {
+  solis: { nome: "Solis", preco: 139.99, precoDe: 179.99, linha: "casual", resumo: "Gatinhos e ovais em acetato. Leves, femininos e cheios de cor." },
+  aurora: { nome: "Aurora", preco: 149.99, precoDe: 199.99, linha: "casual", resumo: "Redondos, hexagonais e quadrados. Clássicos que valem o dia todo." },
+  vanguard: { nome: "Vanguard", preco: 159.99, precoDe: 229.99, linha: "esportivo", resumo: "Máscara de lente única pra pedalar, correr e treinar no sol." },
+};
 
 export const STORE = {
   nome: "NUS",

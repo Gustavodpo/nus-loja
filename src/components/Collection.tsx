@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FORMATOS } from "@/data/products";
+import type { ColecaoOuTodos } from "@/lib/collection";
 import type { ProductView } from "@/lib/pricing";
 import { ProductCard } from "./ProductCard";
 
-type L = "todos" | "casual" | "esportivo";
-const TITULO: Record<L, string> = { todos: "Todos", casual: "Casual", esportivo: "Esportivo" };
-const HREF: Record<L, string> = { todos: "/colecao", casual: "/colecao/casual", esportivo: "/colecao/esportivo" };
+type L = ColecaoOuTodos;
+const TITULO: Record<L, string> = { todos: "Todos", solis: "Solis", aurora: "Aurora", vanguard: "Vanguard" };
+const HREF: Record<L, string> = { todos: "/colecao", solis: "/colecao/solis", aurora: "/colecao/aurora", vanguard: "/colecao/vanguard" };
 
 export function Collection({ linha, items, lead }: { linha: L; items: ProductView[]; lead: string }) {
   const sp = useSearchParams();
   const router = useRouter();
   const formato = sp.get("formato");
-  const list = items.filter((p) => (linha === "todos" || p.linha === linha) && (!formato || p.formato === formato));
+  const list = items.filter((p) => (linha === "todos" || p.colecao === linha) && (!formato || p.formato === formato));
   const setFormato = (f: string | null) => {
     const q = f && f !== formato ? `?formato=${encodeURIComponent(f)}` : "";
     router.replace(HREF[linha] + q, { scroll: false });
@@ -23,7 +24,7 @@ export function Collection({ linha, items, lead }: { linha: L; items: ProductVie
   return (
     <>
       <section className="col-hero wrap">
-        <div className="eyebrow">Coleção 2026</div>
+        <div className="eyebrow">{linha === "todos" ? "Coleção 2026" : "Coleção"}</div>
         <h1 className="display">{TITULO[linha]}<sup>{list.length}</sup></h1>
         <p>{lead}</p>
       </section>
@@ -47,7 +48,7 @@ export function Collection({ linha, items, lead }: { linha: L; items: ProductVie
             list.map((p, i) => <ProductCard key={p.slug} p={p} priority={i < 4} />)
           ) : (
             <div className="empty" style={{ gridColumn: "1/-1" }}>
-              Nenhum modelo {formato ? `no formato ${formato.toLowerCase()}` : ""} nessa linha.{" "}
+              Nenhum modelo {formato ? `no formato ${formato.toLowerCase()}` : ""} nessa coleção.{" "}
               <button className="link-arrow" onClick={() => setFormato(null)}>Limpar formato</button>
             </div>
           )}

@@ -1,8 +1,13 @@
-import { precoDaLinha } from "@/config/store";
+import { COLECOES, type Colecao } from "@/config/store";
 import { brl } from "./format";
 
-export const LEADS = () => ({
-  todos: "Dez modelos, duas linhas. Todos com frete grátis pra qualquer lugar do Brasil.",
-  casual: `Sete formatos em acetato, do preto clássico ao azul translúcido. Todos a ${brl(precoDaLinha("casual"))}.`,
-  esportivo: `A linha Pulse: máscara de lente única em três cores, pra quem treina no sol. Todos a ${brl(precoDaLinha("esportivo"))}.`,
+export type ColecaoOuTodos = "todos" | Colecao;
+
+const porPreco = (c: Colecao) => `De ${brl(COLECOES[c].precoDe)} por ${brl(COLECOES[c].preco)}, com frete grátis.`;
+
+export const LEADS = (): Record<ColecaoOuTodos, string> => ({
+  todos: "Três coleções, doze modelos. Todos com frete grátis pra qualquer lugar do Brasil.",
+  solis: `${COLECOES.solis.resumo} ${porPreco("solis")}`,
+  aurora: `${COLECOES.aurora.resumo} ${porPreco("aurora")}`,
+  vanguard: `${COLECOES.vanguard.resumo} ${porPreco("vanguard")}`,
 });
