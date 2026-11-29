@@ -9,18 +9,19 @@ import { brl } from "@/lib/format";
 import { toView } from "@/lib/pricing";
 
 /** Modelo de destaque (3D) de cada coleção na abertura. */
-const DESTAQUE: Record<Colecao, string> = { solis: "solis-4", aurora: "aurora-1", vanguard: "vanguard-2" };
+const DESTAQUE: Record<Colecao, string> = { solis: "solis-oval-caramelo", aurora: "aurora-hexagonal-azul", vanguard: "vanguard-preto" };
 /** Foto do card de cada coleção. */
-const CAPA: Record<Colecao, string> = { solis: "/produtos/04-mel.jpg", aurora: "/produtos/06-mare.jpg", vanguard: "/produtos/08-pulse-preto-lateral.jpg" };
-const MAIS_PEDIDOS = ["solis-4", "vanguard-1", "aurora-1", "solis-3", "aurora-2", "vanguard-2", "aurora-5", "solis-1"];
+const CAPA: Record<Colecao, string> = { solis: "/produtos/solis-oval-caramelo.jpg", aurora: "/produtos/aurora-hexagonal-azul.jpg", vanguard: "/produtos/vanguard-preto-lateral.jpg" };
+const MAIS_PEDIDOS = ["solis-oval-caramelo", "vanguard-branco", "aurora-hexagonal-azul", "solis-oval-preto", "aurora-hexagonal-nude", "vanguard-preto", "aurora-retangular", "solis-borboleta"];
 const FORMATOS: [string, string, string][] = [
-  ["Gatinho", "solis-1", "Solis 1 e 4"],
-  ["Oval", "solis-2", "Solis 2 e 3"],
-  ["Redondo", "aurora-1", "Aurora 1 e 2"],
-  ["Hexagonal", "aurora-3", "Aurora 3"],
-  ["Quadrado", "aurora-5", "Aurora 4 e 5"],
-  ["Máscara", "vanguard-3", "Vanguard"],
-];
+  ["Oval", "solis-oval-preto", "Solis Oval"],
+  ["Gatinho", "solis-gatinho", "Solis Gatinho"],
+  ["Borboleta", "solis-borboleta", "Solis Borboleta"],
+  ["Hexagonal", "aurora-hexagonal-nude", "Aurora Hexagonal"],
+  ["Quadrado", "aurora-quadrado", "Aurora Quadrado"],
+  ["Retangular", "aurora-retangular", "Aurora Retangular"],
+  ["Máscara", "vanguard-branco", "Vanguard"],
+]
 
 export default async function Home() {
   const all = (await getProducts()).map(toView);
