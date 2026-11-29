@@ -18,7 +18,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
   title: { default: "NUS · Óculos de sol", template: "%s · NUS" },
-  description: "Óculos de sol com cara própria, preço justo e frete grátis pra todo o Brasil. Pix ou cartão.",
+  description: "Óculos de sol com propósito. Seja luz. Seja entrega. Seja NUS! Frete grátis pra todo o Brasil, Pix ou cartão.",
   openGraph: { type: "website", locale: "pt_BR", siteName: "NUS" },
 };
 
