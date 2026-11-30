@@ -36,7 +36,7 @@ export type Product = {
   ordem: number;
 };
 
-const img = (f: string) => `/produtos/${f}.jpg`;
+const img = (f: string) => `/produtos/v2/${f}.jpg`;
 
 export const PRODUCTS: Product[] = [
   // Coleção Solis
@@ -53,7 +53,7 @@ export const PRODUCTS: Product[] = [
   // Coleção Vanguard (esportivo)
   { slug: "vanguard-branco", nome: "Vanguard", variante: "Branco", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Branco com rosa", lente: "Espelhada multicolor", cor: "#F4F4F2", cor2: "#FF4FB0", imagem: img("vanguard-branco"), imagemAlt: img("vanguard-branco-lateral"), descricao: "Máscara esportiva branca com detalhes rosa e lente espelhada multicolor.", ativo: true, ordem: 10 },
   { slug: "vanguard-preto", nome: "Vanguard", variante: "Preto", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Preto fosco", lente: "Fumê", cor: "#1A1A1A", imagem: img("vanguard-preto"), imagemAlt: img("vanguard-preto-lateral"), descricao: "Máscara esportiva de lente única, frente vazada e haste longa.", ativo: true, ordem: 11 },
-  { slug: "vanguard-grafite", nome: "Vanguard", variante: "Grafite", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Grafite", lente: "Espelhada escura", cor: "#8A8F96", imagem: img("09-pulse-grafite"), imagemAlt: img("09-pulse-grafite-lateral"), descricao: "Máscara esportiva de lente única em armação grafite.", ativo: true, ordem: 12 },
+  { slug: "vanguard-grafite", nome: "Vanguard", variante: "Grafite", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Grafite", lente: "Espelhada escura", cor: "#8A8F96", imagem: img("vanguard-grafite"), imagemAlt: img("vanguard-grafite-lateral"), descricao: "Máscara esportiva de lente única em armação grafite.", ativo: true, ordem: 12 },
 ];
 
 /** Slugs antigos → novos, para redirecionar links já compartilhados. */
