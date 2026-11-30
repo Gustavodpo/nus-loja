@@ -6,6 +6,7 @@ import type * as THREE_NS from "three";
 import { Logo } from "@/components/icons";
 import s from "./provador.module.css";
 import { TRIANGULOS, VERTICES } from "./rostoCanonico";
+import { MEDIDAS } from "@/data/medidas";
 
 /**
  * Provador virtual: câmera frontal + MediaPipe Face Landmarker (pontos e pose
@@ -18,14 +19,25 @@ import { TRIANGULOS, VERTICES } from "./rostoCanonico";
  */
 
 const MODELOS = [
-  { id: "vanguard-preto", nome: "Vanguard Preto", glb: "/modelos/vanguard-2.glb" },
-  { id: "vanguard-branco", nome: "Vanguard Branco", glb: "/modelos/vanguard-1.glb" },
+  { id: "vanguard-preto", nome: "Vanguard Preto", arq: "vanguard-2" },
+  { id: "vanguard-branco", nome: "Vanguard Branco", arq: "vanguard-1" },
+  { id: "solis-oval-caramelo", nome: "Solis Oval Caramelo", arq: "solis-2" },
+  { id: "solis-oval-preto", nome: "Solis Oval Preto", arq: "solis-3" },
+  { id: "solis-gatinho", nome: "Solis Gatinho", arq: "solis-1" },
+  { id: "solis-borboleta", nome: "Solis Borboleta", arq: "solis-4" },
+  { id: "aurora-hexagonal-azul", nome: "Aurora Hexagonal Azul", arq: "aurora-1" },
+  { id: "aurora-hexagonal-nude", nome: "Aurora Hexagonal Nude", arq: "aurora-2" },
+  { id: "aurora-hexagonal-preto", nome: "Aurora Hexagonal Preto", arq: "aurora-3" },
+  { id: "aurora-quadrado", nome: "Aurora Quadrado", arq: "aurora-4" },
+  { id: "aurora-retangular", nome: "Aurora Retangular", arq: "aurora-5" },
 ] as const;
 
 type Ajuste = { tamanho: number; altura: number; profundidade: number; haste: number };
 const AJUSTE_PADRAO: Ajuste = { tamanho: 1, altura: 0, profundidade: 0, haste: 8 };
-const BASE_Y = 2.5; // centro da lente na altura dos olhos (cm, rosto canônico)
-const BASE_Z = 0.5; // plaquetas encostando no nariz
+// Cada modelo é centrado pela lente: o centro da lente fica na altura dos olhos
+// e a frente da lente a 5,7 cm do centro do rosto canônico (cm).
+const BASE_Y = 2.5;
+const BASE_Z = 5.7;
 const CHAVE = "nus-provador-ajuste-v3";
 const T_RAD = Math.PI / 180;
 // Teste interno: ?giro=40 gira a cabeça detectada (graus) para conferir hastes.
@@ -63,7 +75,7 @@ export function Provador() {
 
   useEffect(() => {
     const m = MODELOS.find((x) => x.id === modelo);
-    if (m) motor.current?.trocarModelo(m.glb);
+    if (m) motor.current?.trocarModelo(m.arq);
   }, [modelo]);
 
   const iniciar = useCallback(async () => {
@@ -78,7 +90,7 @@ export function Provador() {
       });
       motor.current = m;
       m.ajustar(ajuste);
-      await m.trocarModelo(MODELOS.find((x) => x.id === modelo)!.glb);
+      await m.trocarModelo(MODELOS.find((x) => x.id === modelo)!.arq);
       m.rodar();
       setFase("ativo");
     } catch (e) {
@@ -103,7 +115,7 @@ export function Provador() {
 
       {fase !== "ativo" && (
         <section className={s.intro}>
-          <h1 className={s.titulo}>Experimente o Vanguard no seu rosto</h1>
+          <h1 className={s.titulo}>Experimente os óculos NUS no seu rosto</h1>
           <p className={s.texto}>
             Abrimos a câmera da frente, encontramos o seu rosto e colocamos o óculos 3D por cima. Nada é
             gravado nem enviado: tudo acontece aqui no seu celular.
@@ -137,12 +149,15 @@ export function Provador() {
               <button className={s.link} onClick={() => setAjuste(AJUSTE_PADRAO)}>Voltar ao padrão</button>
             </div>
           )}
-          <div className={s.chips}>
-            {MODELOS.map((m) => (
-              <button key={m.id} className={s.chip} data-on={m.id === modelo || undefined} onClick={() => setModelo(m.id)}>
-                {m.nome}
-              </button>
-            ))}
+          <MedidaAtual arq={MODELOS.find((m) => m.id === modelo)!.arq} />
+          <div className={s.linha}>
+            <div className={s.chips}>
+              {MODELOS.map((m) => (
+                <button key={m.id} className={s.chip} data-on={m.id === modelo || undefined} onClick={() => setModelo(m.id)}>
+                  {m.nome}
+                </button>
+              ))}
+            </div>
             <button className={s.chip} data-on={painel || undefined} onClick={() => setPainel((p) => !p)}>
               Ajustar
             </button>
@@ -150,6 +165,17 @@ export function Provador() {
         </footer>
       )}
     </main>
+  );
+}
+
+/** Mostra a medida real usada (a mesma gravada na haste do óculos). */
+function MedidaAtual({ arq }: { arq: string }) {
+  const m = MEDIDAS[arq];
+  if (!m) return null;
+  return (
+    <p className={s.medida}>
+      Tamanho real {m.tamanho} · frente {m.largura} mm · lente {m.alturaLente} mm de altura
+    </p>
   );
 }
 
@@ -424,8 +450,9 @@ class Motor {
       if (!mesh.isMesh) return;
       mesh.renderOrder = 1;
       const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE_NS.MeshStandardMaterial[];
+      const ehLente = /^lente/i.test(mesh.name) || mats.some((m) => /lente|cristal fum/i.test(m.name));
       for (const m of mats) {
-        if (/lente/i.test(m.name)) {
+        if (ehLente) {
           // Lente fiel ao produto: na foto oficial dá para ver a haste através
           // da fumê, de leve (~20% de transmissão); a espelhada deixa passar menos.
           m.transparent = true;
@@ -434,7 +461,9 @@ class Motor {
             m.opacity = 0.88;
             m.envMapIntensity = 2.2; // espelho: reflete o ambiente com força, como na foto
           } else {
-            m.color.setRGB(0.05, 0.056, 0.062);
+            // mantém o tom da lente (fumê, castanha) e só limita a opacidade
+            const lum = 0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b;
+            if (lum > 0.08) m.color.multiplyScalar(0.08 / lum);
             m.opacity = 0.8;
           }
           mesh.renderOrder = 2;
@@ -475,22 +504,37 @@ class Motor {
   }
 
   /**
-   * Põe cada haste (e a logo nela) dentro de um pivô na dobradiça, para poder
-   * inclinar a haste para baixo até a orelha (as orelhas ficam abaixo dos olhos).
+   * Põe cada haste (e o que vai preso nela: logo, alma metálica, ponteira)
+   * dentro de um pivô na dobradiça, para inclinar a haste até a orelha e para
+   * acertar o comprimento da haste pela medida real.
    */
-  private montarHastes(raiz: THREE_NS.Object3D) {
+  private montarHastes(raiz: THREE_NS.Object3D, comprimentoAlvo?: number) {
     const T = this.T;
+    raiz.updateMatrixWorld(true);
     for (const lado of [-1, 1]) {
-      const pivo = new T.Group();
-      pivo.position.set(lado * 0.072, 0.022, 0);
-      pivo.rotation.x = -T_RAD * this.anguloHaste;
       const partes: THREE_NS.Object3D[] = [];
+      const caixaHaste = new T.Box3();
       raiz.traverse((n) => {
-        if (!/^(Haste|NUS)/.test(n.name)) return;
-        const centro = new T.Box3().setFromObject(n).getCenter(new T.Vector3());
-        if (Math.sign(centro.x) === lado) partes.push(n);
+        if (n === raiz || !n.name) return;
+        const caixa = new T.Box3().setFromObject(n);
+        if (caixa.isEmpty()) return;
+        const centro = caixa.getCenter(new T.Vector3());
+        if (Math.sign(centro.x) !== lado) return;
+        const haste = /^haste/i.test(n.name);
+        // peças presas na haste: logo, alma, lâminas, ponteira (atrás da dobradiça)
+        const presa = /^(nus|alma|lâmina|terminal)/i.test(n.name) && centro.z < -0.02;
+        if (haste) caixaHaste.union(caixa);
+        if (haste || presa) partes.push(n);
       });
-      if (!partes.length) continue;
+      if (!partes.length || caixaHaste.isEmpty()) continue;
+      // dobradiça: canto de fora, de cima e da frente da haste
+      const pivo = new T.Group();
+      pivo.position.set(lado > 0 ? caixaHaste.max.x : caixaHaste.min.x, caixaHaste.max.y - 0.001, caixaHaste.max.z);
+      pivo.rotation.x = -T_RAD * this.anguloHaste;
+      if (comprimentoAlvo) {
+        const atual = (caixaHaste.max.z - caixaHaste.min.z) * 1000;
+        pivo.scale.z = T.MathUtils.clamp(comprimentoAlvo / atual, 0.85, 1.15);
+      }
       for (const n of partes) {
         n.parent?.remove(n);
         n.position.sub(pivo.position);
@@ -502,16 +546,46 @@ class Motor {
     }
   }
 
-  async trocarModelo(url: string) {
+  /**
+   * Carrega o GLB e deixa no tamanho real: escala pela largura da frente do
+   * catálogo do fornecedor, haste no comprimento real e posição pela lente.
+   */
+  async trocarModelo(arq: string) {
     if (!this.suporte) return;
+    const url = `/modelos/${arq}.glb`;
     this.pedido = url;
     if (!this.cache.has(url)) {
       this.cache.set(url, (async () => {
+        const T = this.T;
         const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
         const gltf = await new GLTFLoader().loadAsync(url);
-        this.prepararMateriais(gltf.scene);
-        this.montarHastes(gltf.scene);
-        return gltf.scene;
+        const cena = gltf.scene;
+        const medida = MEDIDAS[arq];
+        this.prepararMateriais(cena);
+        // escala pela largura real da frente (antes de mexer nas hastes)
+        const frente = new T.Box3();
+        cena.traverse((n) => {
+          if (/^(haste|nus|alma|lâmina|terminal|articula)/i.test(n.name)) return;
+          const mesh = n as THREE_NS.Mesh;
+          if (mesh.isMesh) frente.expandByObject(mesh);
+        });
+        const largura = (frente.max.x - frente.min.x) * 1000;
+        const escala = medida ? medida.largura / largura : 1;
+        this.montarHastes(cena, medida ? medida.haste / escala : undefined);
+        // centraliza pela lente: centro na altura dos olhos, frente no plano fixo
+        const lente = new T.Box3();
+        cena.traverse((n) => {
+          const mesh = n as THREE_NS.Mesh;
+          if (mesh.isMesh && mesh.renderOrder === 2) lente.expandByObject(mesh);
+        });
+        const c = lente.isEmpty() ? new T.Vector3() : lente.getCenter(new T.Vector3());
+        const zFrente = lente.isEmpty() ? 0.052 : lente.max.z;
+        const modelo = new T.Group();
+        cena.position.set(-c.x, -c.y, -zFrente);
+        modelo.add(cena);
+        modelo.scale.setScalar(escala);
+        modelo.userData.hastes = cena.userData.hastes;
+        return modelo;
       })());
     }
     const obj = await this.cache.get(url)!;
