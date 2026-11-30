@@ -36,7 +36,14 @@ export function CartProvider({ catalog, children }: { catalog: ProductView[]; ch
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "[]") as Line[];
-      setLines(saved.filter((l) => catalog.some((p) => p.slug === l.slug)));
+      setLines(
+        saved
+          .map((l) => {
+            const p = catalog.find((x) => x.slug === l.slug);
+            return p ? { ...l, qtd: Math.min(l.qtd, p.estoque ?? 20) } : null;
+          })
+          .filter((l): l is Line => !!l && l.qtd > 0),
+      );
     } catch {
       /* sem storage */
     }
@@ -61,12 +68,20 @@ export function CartProvider({ catalog, children }: { catalog: ProductView[]; ch
     const p = catalog.find((x) => x.slug === slug);
     if (!p) return;
     const cur = lines.find((l) => l.slug === slug);
-    persist(cur ? lines.map((l) => (l.slug === slug ? { ...l, qtd: l.qtd + qtd } : l)) : [...lines, { slug, qtd }]);
+    const max = p.estoque ?? 20;
+    const tem = cur?.qtd ?? 0;
+    if (max <= 0) return toast(`${p.nomeCompleto} está esgotado`);
+    if (tem >= max) return toast(max === 1 ? "Só temos 1 unidade desse modelo" : `Só temos ${max} unidades desse modelo`);
+    const n = Math.min(qtd, max - tem);
+    persist(cur ? lines.map((l) => (l.slug === slug ? { ...l, qtd: l.qtd + n } : l)) : [...lines, { slug, qtd: n }]);
     setBump((b) => b + 1);
-    toast(`${p.nomeCompleto} foi pra sacola`);
+    toast(n < qtd ? `Só tinha ${max} em estoque: ${max} na sacola` : `${p.nomeCompleto} foi pra sacola`);
   };
-  const setQtd = (slug: string, qtd: number) =>
+  const setQtd = (slug: string, qtd: number) => {
+    const max = catalog.find((x) => x.slug === slug)?.estoque ?? 20;
+    if (qtd > max) return toast(max <= 0 ? "Esse modelo esgotou" : max === 1 ? "Só temos 1 unidade desse modelo" : `Só temos ${max} unidades desse modelo`);
     persist(qtd <= 0 ? lines.filter((l) => l.slug !== slug) : lines.map((l) => (l.slug === slug ? { ...l, qtd } : l)));
+  };
   const clear = () => persist([]);
 
   const itens = useMemo(

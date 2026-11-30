@@ -41,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
     image: p.imagem,
     description: p.descricao,
     brand: { "@type": "Brand", name: "NUS" },
-    offers: { "@type": "Offer", priceCurrency: "BRL", price: p.preco.toFixed(2), availability: "https://schema.org/InStock" },
+    offers: { "@type": "Offer", priceCurrency: "BRL", price: p.preco.toFixed(2), availability: p.estoque === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock" },
   };
 
   return (

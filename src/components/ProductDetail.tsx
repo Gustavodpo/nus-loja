@@ -74,6 +74,8 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
     return () => io.disconnect();
   }, []);
 
+  const max = p.estoque ?? 20;
+  const esgotado = max <= 0;
   const parcela = STORE.parcelasMax > 1 ? `ou ${STORE.parcelasMax}x de ${brl(p.preco / STORE.parcelasMax)} sem juros no cartão` : "no cartão ou Pix";
   const pix = STORE.descontoPixPct > 0 ? ` · ${STORE.descontoPixPct}% off no Pix` : "";
 
@@ -107,16 +109,31 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
           )}
         </div>
       </div>
-      <div className="buy-actions">
-        <div className="qty">
-          <button aria-label="Diminuir" onClick={() => setQ(Math.max(1, q - 1))}>−</button>
-          <output>{q}</output>
-          <button aria-label="Aumentar" onClick={() => setQ(Math.min(20, q + 1))}>+</button>
+      {esgotado ? (
+        <div className="buy-actions">
+          <a
+            ref={btn as unknown as React.Ref<HTMLAnchorElement>}
+            className="btn btn-ghost-ink block"
+            href={`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(`Oi! Quero ser avisado quando o ${p.nomeCompleto} voltar.`)}`}
+            target="_blank"
+            rel="noopener"
+          >
+            Esgotado · me avise quando voltar
+          </a>
         </div>
-        <button ref={btn} className="btn btn-ink block" onClick={() => { add(p.slug, q); setTimeout(() => setOpen(true), 350); }}>
-          Adicionar à sacola · {brl(p.preco * q)}
-        </button>
-      </div>
+      ) : (
+        <div className="buy-actions">
+          <div className="qty">
+            <button aria-label="Diminuir" onClick={() => setQ(Math.max(1, q - 1))}>−</button>
+            <output>{q}</output>
+            <button aria-label="Aumentar" onClick={() => setQ(Math.min(max, q + 1))} disabled={q >= max}>+</button>
+          </div>
+          <button ref={btn} className="btn btn-ink block" onClick={() => { add(p.slug, q); setTimeout(() => setOpen(true), 350); }}>
+            Adicionar à sacola · {brl(p.preco * q)}
+          </button>
+        </div>
+      )}
+      {p.estoque === 1 && <p className="stock-low"><b>Quase acabando</b> · última unidade em estoque</p>}
       <div className="ship">
         <div className="ship-row"><Icon name="truck" /><div><b>Frete grátis pra todo o Brasil</b><span>Receba em até {STORE.prazoEntregaDias} dias, pelos Correios, com código de rastreio.</span></div></div>
         <div className="ship-row"><Icon name="pix" /><div><b>Pix com aprovação na hora</b><span>Ou cartão de crédito. Pagamento seguro pela Asaas.</span></div></div>
@@ -143,7 +160,7 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
       </div>
       <div className={`sticky-buy ${sticky ? "show" : ""}`}>
         <div className="meta"><b>{p.nomeCompleto}</b><span>{p.precoAntigo && <s className="de">{brl(p.precoAntigo)}</s>}{brl(p.preco)} · frete grátis</span></div>
-        <button className="btn btn-ink" onClick={() => add(p.slug)}>Adicionar</button>
+        {esgotado ? <span className="chip dark">Esgotado</span> : <button className="btn btn-ink" onClick={() => add(p.slug)}>Adicionar</button>}
       </div>
     </div>
   );

@@ -601,3 +601,10 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 @media (min-width:900px){.tiles-3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles-3 .tile-txt h3{font-size:clamp(40px,4.6vw,76px)}}
 @media (max-width:899px){.h3d-type{display:none}}
 
+
+/* estoque */
+.card .chip-hot{background:var(--sun);color:#121212;font-weight:600}
+.card.soldout .card-img img{opacity:.6}
+.stock-low{margin:-4px 0 0;font-size:13.5px;color:var(--ink)}
+.stock-low b{display:inline-block;background:var(--sun);color:#121212;border-radius:99px;padding:2px 9px;font-size:12px;margin-right:4px}
+.btn-ghost-ink{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
