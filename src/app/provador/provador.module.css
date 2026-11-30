@@ -27,9 +27,12 @@
 .base{position:absolute;left:0;right:0;bottom:0;padding:32px 16px calc(env(safe-area-inset-bottom,0px) + 16px);
   background:linear-gradient(#0000,#000b);z-index:2;display:flex;flex-direction:column;gap:12px}
 .linha{display:flex;align-items:center;gap:8px;width:100%}
-.chips{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.chips::-webkit-scrollbar{display:none}
-.chips > *{flex:0 0 auto}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.abas{display:flex;flex:1;min-width:0;background:#0008;border:1px solid #ffffff30;border-radius:99px;padding:3px;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.aba{flex:1;appearance:none;border:0;background:none;color:#f7f3ec;border-radius:99px;font:600 14px var(--f-ui);
+  padding:9px 6px;cursor:pointer}
+.aba[data-on]{background:#f7f3ec;color:#121212}
 .medida{font-size:12px;opacity:.75;text-align:center;margin:4px 0 0}
 .chip{flex:none;appearance:none;border:1px solid #ffffff40;background:#0008;color:#f7f3ec;border-radius:99px;
   font:600 14px var(--f-ui);padding:11px 16px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -40,3 +43,4 @@
 .controle input{width:100%;accent-color:var(--sun)}
 .controle output{text-align:right;font-family:var(--f-mono);font-size:12px;color:#d9d3c8}
 .link{appearance:none;border:0;background:none;color:var(--sun);font:600 13px var(--f-ui);padding:4px 0;align-self:flex-start;cursor:pointer}
+.chips .chip{padding:9px 13px;font-size:13px}

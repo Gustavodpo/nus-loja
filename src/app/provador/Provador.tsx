@@ -19,18 +19,19 @@ import { MEDIDAS } from "@/data/medidas";
  */
 
 const MODELOS = [
-  { id: "vanguard-preto", nome: "Vanguard Preto", arq: "vanguard-2" },
-  { id: "vanguard-branco", nome: "Vanguard Branco", arq: "vanguard-1" },
-  { id: "solis-oval-caramelo", nome: "Solis Oval Caramelo", arq: "solis-2" },
-  { id: "solis-oval-preto", nome: "Solis Oval Preto", arq: "solis-3" },
-  { id: "solis-gatinho", nome: "Solis Gatinho", arq: "solis-1" },
-  { id: "solis-borboleta", nome: "Solis Borboleta", arq: "solis-4" },
-  { id: "aurora-hexagonal-azul", nome: "Aurora Hexagonal Azul", arq: "aurora-1" },
-  { id: "aurora-hexagonal-nude", nome: "Aurora Hexagonal Nude", arq: "aurora-2" },
-  { id: "aurora-hexagonal-preto", nome: "Aurora Hexagonal Preto", arq: "aurora-3" },
-  { id: "aurora-quadrado", nome: "Aurora Quadrado", arq: "aurora-4" },
-  { id: "aurora-retangular", nome: "Aurora Retangular", arq: "aurora-5" },
+  { id: "solis-oval-caramelo", colecao: "Solis", nome: "Oval Caramelo", arq: "solis-2" },
+  { id: "solis-oval-preto", colecao: "Solis", nome: "Oval Preto", arq: "solis-3" },
+  { id: "solis-gatinho", colecao: "Solis", nome: "Gatinho", arq: "solis-1" },
+  { id: "solis-borboleta", colecao: "Solis", nome: "Borboleta", arq: "solis-4" },
+  { id: "aurora-hexagonal-preto", colecao: "Aurora", nome: "Hexagonal Preto", arq: "aurora-3" },
+  { id: "aurora-hexagonal-nude", colecao: "Aurora", nome: "Hexagonal Nude", arq: "aurora-2" },
+  { id: "aurora-hexagonal-azul", colecao: "Aurora", nome: "Hexagonal Azul", arq: "aurora-1" },
+  { id: "aurora-quadrado", colecao: "Aurora", nome: "Quadrado", arq: "aurora-4" },
+  { id: "aurora-retangular", colecao: "Aurora", nome: "Retangular", arq: "aurora-5" },
+  { id: "vanguard-preto", colecao: "Vanguard", nome: "Preto", arq: "vanguard-2" },
+  { id: "vanguard-branco", colecao: "Vanguard", nome: "Branco", arq: "vanguard-1" },
 ] as const;
+const COLECOES = ["Solis", "Aurora", "Vanguard"] as const;
 
 type Ajuste = { tamanho: number; altura: number; profundidade: number; haste: number };
 const AJUSTE_PADRAO: Ajuste = { tamanho: 1, altura: 0, profundidade: 0, haste: 8 };
@@ -76,6 +77,7 @@ export function Provador() {
   const [painel, setPainel] = useState(false);
   const [ajuste, setAjuste] = useState<Ajuste>(AJUSTE_PADRAO);
   const [dp, setDp] = useState(0);
+  const colecaoAtual = MODELOS.find((m) => m.id === modelo)!.colecao;
 
   const palco = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -180,16 +182,24 @@ export function Provador() {
           )}
           <MedidaAtual arq={MODELOS.find((m) => m.id === modelo)!.arq} dp={dp} />
           <div className={s.linha}>
-            <div className={s.chips}>
-              {MODELOS.map((m) => (
-                <button key={m.id} className={s.chip} data-chip={m.id} data-on={m.id === modelo || undefined} onClick={() => setModelo(m.id)}>
-                  {m.nome}
+            <div className={s.abas}>
+              {COLECOES.map((c) => (
+                <button key={c} className={s.aba} data-on={c === colecaoAtual || undefined}
+                  onClick={() => setModelo(MODELOS.find((m) => m.colecao === c)!.id)}>
+                  {c}
                 </button>
               ))}
             </div>
             <button className={s.chip} data-on={painel || undefined} onClick={() => setPainel((p) => !p)}>
               Ajustar
             </button>
+          </div>
+          <div className={s.chips}>
+            {MODELOS.filter((m) => m.colecao === colecaoAtual).map((m) => (
+              <button key={m.id} className={s.chip} data-chip={m.id} data-on={m.id === modelo || undefined} onClick={() => setModelo(m.id)}>
+                {m.nome}
+              </button>
+            ))}
           </div>
         </footer>
       )}
@@ -352,10 +362,17 @@ class Motor {
     // Rosto invisível (malha do rosto canônico): só escreve profundidade, para
     // esconder plaquetas e hastes que ficam atrás do rosto. Um pouco recuado
     // para não cortar a lente em rostos mais planos.
-    // O nariz fica quase inteiro (só a ponta é aparada em 7 cm): com o rosto
-    // virado, ele precisa esconder a plaqueta e o canto da lente do lado de lá.
+    // O nariz fica inteiro: com o rosto virado, ele precisa esconder a
+    // plaqueta e o canto da lente do lado de lá.
     const vertices = VERTICES.slice();
-    for (let i = 2; i < vertices.length; i += 3) vertices[i] = Math.min(vertices[i], 7);
+    // O oclusor inteiro fica 6 mm recuado (para não furar a ponte do óculos),
+    // menos a parte de baixo do nariz, que volta ao tamanho real e ainda ganha
+    // 2 mm: com o rosto virado, ela tem que ficar NA FRENTE da lente do lado de lá.
+    for (let i = 0; i < vertices.length; i += 3) {
+      const x = vertices[i], y = vertices[i + 1];
+      const nariz = Math.max(0, 1 - Math.abs(x) / 2.2) * T.MathUtils.clamp((1.8 - y) / 1.8, 0, 1);
+      vertices[i + 2] += nariz * 0.8;
+    }
     const geoRosto = new T.BufferGeometry();
     geoRosto.setAttribute("position", new T.BufferAttribute(vertices, 3));
     geoRosto.setIndex(new T.BufferAttribute(TRIANGULOS, 1));
@@ -385,15 +402,10 @@ class Motor {
     this.cabeca.add(nuca);
     this.nuca = nuca;
 
-    // Orelhas invisíveis: a haste aparece até o alto da orelha e a ponta some
-    // atrás dela, como num óculos de verdade.
-    // óculos de verdade, em vez de ficar por cima dela.
-    // Duas peças por lado (cm, rosto canônico): a orelha em si, que fica para
-    // fora da haste e a cobre de lado, e o volume atrás da orelha, onde a ponta
-    // da haste se esconde.
+    // Só o volume atrás da orelha: a haste aparece por cima da orelha até
+    // o meio dela e a ponta some atrás, como num óculos de verdade.
     const pecas: [number, number, number, number, number, number][] = [
-      [8.5, 1.5, -4.8, 1.0, 3.5, 2.4], // orelha (vai da sobrancelha à base do nariz)
-      [7.4, 0.8, -9.5, 1.5, 3.0, 4.0], // atrás da orelha
+      [7.8, 0.5, -10.5, 2.0, 4.0, 4.2], // atrás da orelha (começa em z ≈ -6,3)
     ];
     for (const lado of [-1, 1]) {
       for (const [x, y, z, rx, ry, rz] of pecas) {
