@@ -133,7 +133,11 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
           </button>
         </div>
       )}
-      {p.estoque === 1 && <p className="stock-low"><b>Quase acabando</b> · última unidade em estoque</p>}
+      {p.estoque === 1 ? (
+        <p className="stock-low"><b className="last">Última unidade</b></p>
+      ) : !esgotado && p.estoque !== undefined ? (
+        <p className="stock-low"><b>Últimas unidades</b></p>
+      ) : null}
       <div className="ship">
         <div className="ship-row"><Icon name="truck" /><div><b>Frete grátis pra todo o Brasil</b><span>Receba em até {STORE.prazoEntregaDias} dias, pelos Correios, com código de rastreio.</span></div></div>
         <div className="ship-row"><Icon name="pix" /><div><b>Pix com aprovação na hora</b><span>Ou cartão de crédito. Pagamento seguro pela Asaas.</span></div></div>
