@@ -131,11 +131,13 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
               <dt>Formato</dt><dd>{p.formato}</dd>
               <dt>Armação</dt><dd>{p.armacao}</dd>
               <dt>Lente</dt><dd>{p.lente}</dd>
-              <dt>Proteção UV</dt><dd style={p.protecaoUV ? undefined : { color: "var(--muted)" }}>{p.protecaoUV ?? "a confirmar com o fornecedor"}</dd>
+              <dt>Material da lente</dt><dd>{STORE.lentes.material}</dd>
+              <dt>Proteção UV</dt><dd>{p.protecaoUV ?? STORE.lentes.protecao}</dd>
               <dt>Medidas</dt><dd style={p.medidas ? undefined : { color: "var(--muted)" }}>{p.medidas ?? "a confirmar (lente, ponte, haste)"}</dd>
             </dl>
           </div>
         </details>
+        <details open><summary>Lentes<i /></summary><div className="body">{STORE.lentes.texto}</div></details>
         <details><summary>O que vem na caixa<i /></summary><div className="body">Óculos {p.nomeCompleto} e embalagem NUS. Itens extras (case, flanela) a definir.</div></details>
         <details><summary>Cuidados<i /></summary><div className="body">Limpe com flanela seca ou levemente úmida. Evite deixar no painel do carro e guarde sempre com as lentes pra cima.</div></details>
       </div>

@@ -52,6 +52,13 @@ export const STORE = {
 
   /** PENDENTE: CNPJ e contato para rodapé. */
   cnpj: "a definir",
+  /** Lentes (comum a todos os modelos, texto do Gusta 30/11). */
+  lentes: {
+    material: "Policarbonato",
+    protecao: "UV400 (bloqueia até 100% dos raios UVA e UVB)",
+    texto:
+      "Lentes produzidas em policarbonato de alta qualidade, material que proporciona leveza, durabilidade e excelente resistência a impactos. Possuem proteção UV400, que bloqueia até 100% dos raios ultravioleta UVA e UVB, garantindo maior segurança, conforto visual e proteção para os olhos durante a exposição ao sol. Ideais para o uso diário, combinando qualidade, tecnologia e conforto.",
+  },
   /** Frase-assinatura da marca. */
   assinatura: "Seja luz. Seja entrega. Seja NUS!",
   /**
