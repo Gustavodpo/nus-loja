@@ -23,11 +23,13 @@ const MODELOS = [
 ] as const;
 
 type Ajuste = { tamanho: number; altura: number; profundidade: number; haste: number };
-const AJUSTE_PADRAO: Ajuste = { tamanho: 1, altura: 0, profundidade: 0, haste: 7 };
+const AJUSTE_PADRAO: Ajuste = { tamanho: 1, altura: 0, profundidade: 0, haste: 8 };
 const BASE_Y = 2.5; // centro da lente na altura dos olhos (cm, rosto canônico)
 const BASE_Z = 0.5; // plaquetas encostando no nariz
-const CHAVE = "nus-provador-ajuste-v2";
+const CHAVE = "nus-provador-ajuste-v3";
 const T_RAD = Math.PI / 180;
+// Teste interno: ?giro=40 gira a cabeça detectada (graus) para conferir hastes.
+const GIRO_TESTE = typeof location === "undefined" ? 0 : Number(new URLSearchParams(location.search).get("giro") || 0) * T_RAD;
 
 type Fase = "inicio" | "carregando" | "ativo" | "erro";
 
@@ -296,26 +298,44 @@ class Motor {
     geoRosto.setAttribute("position", new T.BufferAttribute(vertices, 3));
     geoRosto.setIndex(new T.BufferAttribute(TRIANGULOS, 1));
     geoRosto.computeVertexNormals();
-    const oclusorRosto = new T.Mesh(geoRosto, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }));
+    // Teste interno: ?ver=1 mostra os oclusores em rosa.
+    const ver = new URLSearchParams(location.search).has("ver");
+    const matOclusor = () => ver
+      ? new T.MeshNormalMaterial({ side: T.DoubleSide })
+      : new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
+    const oclusorRosto = new T.Mesh(geoRosto, matOclusor());
+    // Um pouco recuado e mais estreito que o rosto canônico: a haste encosta na
+    // lateral da cabeça e não pode ser engolida por ela.
     oclusorRosto.position.z = -0.6;
+    oclusorRosto.scale.x = 0.92;
     oclusorRosto.renderOrder = -2;
     this.cabeca.add(oclusorRosto);
 
     // Parte de trás da cabeça (o rosto canônico só tem a frente).
-    const nuca = new T.Mesh(new T.SphereGeometry(1, 32, 24), new T.MeshBasicMaterial({ colorWrite: false }));
-    nuca.scale.set(7.6, 9.5, 8);
+    const nuca = new T.Mesh(new T.SphereGeometry(1, 32, 24), matOclusor());
+    nuca.scale.set(6.9, 9.5, 8);
     nuca.position.set(0, 1, -4.5);
     nuca.renderOrder = -2;
     this.cabeca.add(nuca);
 
-    // Orelhas invisíveis: a ponta da haste passa por trás da orelha, como num
+    // Orelhas invisíveis: a haste aparece até o alto da orelha e a ponta some
+    // atrás dela, como num óculos de verdade.
     // óculos de verdade, em vez de ficar por cima dela.
+    // Duas peças por lado (cm, rosto canônico): a orelha em si, que fica para
+    // fora da haste e a cobre de lado, e o volume atrás da orelha, onde a ponta
+    // da haste se esconde.
+    const pecas: [number, number, number, number, number, number][] = [
+      [8.5, 1.5, -4.8, 1.0, 3.5, 2.4], // orelha (vai da sobrancelha à base do nariz)
+      [7.4, 0.8, -9.5, 1.5, 3.0, 4.0], // atrás da orelha
+    ];
     for (const lado of [-1, 1]) {
-      const orelha = new T.Mesh(new T.SphereGeometry(1, 20, 16), new T.MeshBasicMaterial({ colorWrite: false }));
-      orelha.scale.set(1.3, 3.2, 2.2);
-      orelha.position.set(lado * 8.1, 1.4, -5.2);
-      orelha.renderOrder = -2;
-      this.cabeca.add(orelha);
+      for (const [x, y, z, rx, ry, rz] of pecas) {
+        const peca = new T.Mesh(new T.SphereGeometry(1, 20, 16), matOclusor());
+        peca.scale.set(rx, ry, rz);
+        peca.position.set(lado * x, y, z);
+        peca.renderOrder = -2;
+        this.cabeca.add(peca);
+      }
     }
 
     // Sombra de contato leve onde as plaquetas encostam no nariz.
@@ -406,17 +426,18 @@ class Motor {
       const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE_NS.MeshStandardMaterial[];
       for (const m of mats) {
         if (/lente/i.test(m.name)) {
-          // lente translúcida: dá pra ver o olho por trás, como numa foto real
+          // Lente fiel ao produto: nas fotos reais a fumê deixa passar só uns 5%
+          // da luz (fundo branco vira cinza 48/255) e a espelhada é quase opaca.
+          // O olho só aparece de leve, como na vida real.
           m.transparent = true;
           m.depthWrite = false;
           if (/espelhada/i.test(m.name)) {
-            m.color.setRGB(0.8, 0.8, 0.8);
-            m.opacity = 0.7;
-            m.metalness = 0.7;
+            m.opacity = 0.94;
+            m.envMapIntensity = 2.2; // espelho: reflete o ambiente com força, como na foto
           } else {
-            m.opacity = 0.58;
+            m.color.setRGB(0.03, 0.034, 0.038);
+            m.opacity = 0.93;
           }
-          m.roughness = Math.max(m.roughness, 0.08);
           mesh.renderOrder = 2;
         } else if (!/metal/i.test(m.name)) {
           // acabamento acetinado em vez de plástico envernizado
@@ -526,6 +547,7 @@ class Motor {
             this.esc.lerp(e, 0.3);
           }
           this.cabeca.matrix.compose(this.pos, this.rot, this.esc);
+          if (GIRO_TESTE) this.cabeca.matrix.multiply(new T.Matrix4().makeRotationY(GIRO_TESTE));
           this.cabeca.matrixWorldNeedsUpdate = true;
           this.cabeca.visible = true;
           this.marcarRosto(false);
