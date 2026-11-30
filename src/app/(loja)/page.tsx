@@ -11,7 +11,7 @@ import { toView } from "@/lib/pricing";
 /** Modelo de destaque (3D) de cada coleção na abertura. */
 const DESTAQUE: Record<Colecao, string> = { solis: "solis-oval-caramelo", aurora: "aurora-hexagonal-azul", vanguard: "vanguard-preto" };
 /** Foto do card de cada coleção. */
-const CAPA: Record<Colecao, string> = { solis: "/produtos/v3/solis-oval-caramelo.jpg", aurora: "/produtos/v3/aurora-hexagonal-azul.jpg", vanguard: "/produtos/v3/vanguard-preto-lateral.jpg" };
+const CAPA: Record<Colecao, string> = { solis: "/produtos/v4/solis-oval-caramelo.jpg", aurora: "/produtos/v4/aurora-hexagonal-azul.jpg", vanguard: "/produtos/v4/vanguard-preto-lateral.jpg" };
 const MAIS_PEDIDOS = ["solis-oval-caramelo", "vanguard-branco", "aurora-hexagonal-azul", "solis-oval-preto", "aurora-hexagonal-nude", "vanguard-preto", "aurora-retangular", "solis-borboleta"];
 const FORMATOS: [string, string, string][] = [
   ["Oval", "solis-oval-preto", "Solis Oval"],
