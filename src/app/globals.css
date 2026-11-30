@@ -546,6 +546,11 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 @keyframes h3dsun{from{opacity:0;transform:translate(-50%,-30%) scale(.8)}}
 .h3d-stage .v3d{position:absolute;inset:0}
 .h3d-stage .v3d-hint{display:none}
+.h3d-model{position:absolute;inset:0;opacity:0;transform:scale(.94);transition:opacity .7s ease,transform .7s ease;pointer-events:none}
+.h3d-model.on{opacity:1;transform:none;pointer-events:auto}
+.h3d-tag{animation:h3dTag .5s ease}
+@keyframes h3dTag{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.h3d-model,.h3d-tag{transition:none;animation:none}}
 .h3d-chips{position:absolute;inset:0;pointer-events:none}
 .h3d-chip{position:absolute;display:grid;gap:1px;padding:9px 14px;border-radius:16px;background:rgba(18,18,18,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(247,243,236,.14);font-size:11.5px;color:#BDB6A8;line-height:1.25}
 .h3d-chip b{color:var(--paper);font-size:13px}
