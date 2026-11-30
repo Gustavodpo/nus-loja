@@ -5,6 +5,7 @@ import type { FaceLandmarker } from "@mediapipe/tasks-vision";
 import type * as THREE_NS from "three";
 import { Logo } from "@/components/icons";
 import s from "./provador.module.css";
+import { TRIANGULOS, VERTICES } from "./rostoCanonico";
 
 /**
  * Provador virtual: câmera frontal + MediaPipe Face Landmarker (pontos e pose
@@ -200,6 +201,18 @@ class Motor {
   private rot!: THREE_NS.Quaternion;
   private esc!: THREE_NS.Vector3;
   private temPose = false;
+  // luz estimada a partir da câmera
+  private pmrem!: THREE_NS.PMREMGenerator;
+  private luz!: THREE_NS.DirectionalLight;
+  private ambiente!: THREE_NS.HemisphereLight;
+  private frontal!: THREE_NS.DirectionalLight;
+  private sombra!: THREE_NS.ShadowMaterial;
+  private amostra!: HTMLCanvasElement;
+  private ctxAmostra!: CanvasRenderingContext2D;
+  private texAmostra!: THREE_NS.CanvasTexture;
+  private envAnterior: THREE_NS.WebGLRenderTarget | null = null;
+  private brilho = 0.5;
+  private ultimaMedida = 0;
 
   private constructor(private o: Opcoes) {}
 
@@ -242,38 +255,75 @@ class Motor {
     this.renderer = new T.WebGLRenderer({ canvas: tela, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = T.SRGBColorSpace;
-    this.renderer.toneMapping = T.ACESFilmicToneMapping;
+    this.renderer.toneMapping = T.NeutralToneMapping;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = T.PCFSoftShadowMap;
 
     this.cena = new T.Scene();
     this.camera = new T.PerspectiveCamera(63, video.videoWidth / video.videoHeight, 1, 1000);
-
-    // luz: ambiente de estúdio + uma luz de cima para brilho nas hastes
-    void import("three/examples/jsm/environments/RoomEnvironment.js").then(({ RoomEnvironment }) => {
-      const pmrem = new T.PMREMGenerator(this.renderer);
-      this.cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    });
-    const luz = new T.DirectionalLight(0xffffff, 1.2);
-    luz.position.set(0, 40, 60);
-    this.cena.add(luz, new T.AmbientLight(0xffffff, 0.4));
+    this.pmrem = new T.PMREMGenerator(this.renderer);
 
     this.cabeca = new T.Group();
     this.cabeca.matrixAutoUpdate = false;
     this.cabeca.visible = false;
     this.cena.add(this.cabeca);
 
-    // "cabeça invisível": só escreve profundidade, para esconder a haste que
-    // passa atrás da cabeça quando o rosto vira.
-    const oclusor = new T.Mesh(
-      new T.SphereGeometry(1, 32, 24),
-      new T.MeshBasicMaterial({ colorWrite: false }),
-    );
-    oclusor.scale.set(7, 9.5, 9);
-    oclusor.position.set(0, 1.5, -4);
-    oclusor.renderOrder = -1;
-    this.cabeca.add(oclusor);
+    // Luz principal presa à cabeça, de cima e da frente, que projeta a sombra
+    // do óculos no rosto. A força dela segue o brilho medido na câmera.
+    this.luz = new T.DirectionalLight(0xffffff, 1);
+    this.luz.position.set(0, 30, 45);
+    this.luz.castShadow = true;
+    this.luz.shadow.mapSize.set(1024, 1024);
+    this.luz.shadow.radius = 6;
+    this.luz.shadow.bias = -0.002;
+    const sc = this.luz.shadow.camera;
+    sc.left = -11; sc.right = 11; sc.top = 11; sc.bottom = -11; sc.near = 20; sc.far = 90;
+    this.cabeca.add(this.luz, this.luz.target);
+    this.ambiente = new T.HemisphereLight(0xffffff, 0x444444, 0.3);
+    // luz de preenchimento vinda da tela do celular (que ilumina o rosto)
+    this.frontal = new T.DirectionalLight(0xffffff, 0.8);
+    this.frontal.position.set(0, 30, 0);
+    this.frontal.target.position.set(0, 0, -50);
+    this.cena.add(this.ambiente, this.frontal, this.frontal.target);
+
+    // Rosto invisível (malha do rosto canônico): só escreve profundidade, para
+    // esconder plaquetas e hastes que ficam atrás do rosto. Um pouco recuado
+    // para não cortar a lente em rostos mais planos.
+    const geoRosto = new T.BufferGeometry();
+    geoRosto.setAttribute("position", new T.BufferAttribute(VERTICES, 3));
+    geoRosto.setIndex(new T.BufferAttribute(TRIANGULOS, 1));
+    geoRosto.computeVertexNormals();
+    const oclusorRosto = new T.Mesh(geoRosto, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }));
+    oclusorRosto.position.z = -0.6;
+    oclusorRosto.renderOrder = -2;
+    this.cabeca.add(oclusorRosto);
+
+    // Parte de trás da cabeça (o rosto canônico só tem a frente).
+    const nuca = new T.Mesh(new T.SphereGeometry(1, 32, 24), new T.MeshBasicMaterial({ colorWrite: false }));
+    nuca.scale.set(7.2, 9.5, 8);
+    nuca.position.set(0, 1, -4.5);
+    nuca.renderOrder = -2;
+    this.cabeca.add(nuca);
+
+    // A mesma malha recebe a sombra do óculos (só a sombra aparece).
+    this.sombra = new T.ShadowMaterial({ opacity: 0.35, transparent: true, depthWrite: false });
+    const receptor = new T.Mesh(geoRosto, this.sombra);
+    receptor.receiveShadow = true;
+    receptor.renderOrder = -1;
+    this.cabeca.add(receptor);
 
     this.suporte = new T.Group();
     this.cabeca.add(this.suporte);
+
+    // Reflexos e cor da luz tirados do próprio vídeo, atualizados ~1x/s.
+    this.amostra = document.createElement("canvas");
+    this.amostra.width = 64;
+    this.amostra.height = 32;
+    this.ctxAmostra = this.amostra.getContext("2d", { willReadFrequently: true })!;
+    this.texAmostra = new T.CanvasTexture(this.amostra);
+    this.texAmostra.mapping = T.EquirectangularReflectionMapping;
+    this.texAmostra.colorSpace = T.SRGBColorSpace;
+    this.medirLuz(true);
 
     this.pos = new T.Vector3();
     this.rot = new T.Quaternion();
@@ -282,6 +332,78 @@ class Motor {
     this.redimensionar = this.redimensionar.bind(this);
     window.addEventListener("resize", this.redimensionar);
     this.redimensionar();
+  }
+
+  /**
+   * Mede o brilho e a cor média da câmera e ajusta a luz do óculos para bater
+   * com o ambiente: quarto escuro deixa o óculos escuro, luz amarelada o tinge.
+   */
+  private medirLuz(imediato = false) {
+    const T = this.T, c = this.ctxAmostra, v = this.o.video;
+    c.filter = "blur(3px)";
+    c.drawImage(v, 0, 0, this.amostra.width, this.amostra.height);
+    c.filter = "none";
+    const px = c.getImageData(0, 0, this.amostra.width, this.amostra.height).data;
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
+    const n = (px.length / 4) * 255;
+    r /= n; g /= n; b /= n;
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b; // 0..1, em sRGB
+    this.brilho = imediato ? lum : this.brilho + (lum - this.brilho) * 0.5;
+    const L = this.brilho;
+
+    const cor = new T.Color(r, g, b).convertSRGBToLinear();
+    const m = Math.max(cor.r, cor.g, cor.b, 1e-3);
+    cor.multiplyScalar(1 / m).lerp(new T.Color(1, 1, 1), 0.8); // só um toque da cor do ambiente
+
+    this.renderer.toneMappingExposure = T.MathUtils.clamp(0.55 + L * 0.9, 0.55, 1.2);
+    this.luz.color.copy(cor);
+    this.luz.intensity = 1 + L * 1.5;
+    this.ambiente.color.copy(cor);
+    this.frontal.color.copy(cor);
+    this.frontal.intensity = 0.5 + L * 1.2;
+    this.ambiente.intensity = 0.3 + L * 0.4;
+    this.sombra.opacity = 0.25 + L * 0.3;
+    this.cena.environmentIntensity = 0.8 + L * 0.7;
+
+    this.texAmostra.needsUpdate = true;
+    const novo = this.pmrem.fromEquirectangular(this.texAmostra);
+    this.envAnterior?.dispose();
+    this.envAnterior = novo;
+    this.cena.environment = novo.texture;
+  }
+
+  /** Deixa os materiais do GLB mais próximos de um óculos fotografado. */
+  private prepararMateriais(raiz: THREE_NS.Object3D) {
+    raiz.traverse((n) => {
+      const mesh = n as THREE_NS.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.renderOrder = 1;
+      const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE_NS.MeshStandardMaterial[];
+      const lente = mats.some((m) => /lente/i.test(m.name));
+      mesh.castShadow = !lente;
+      for (const m of mats) {
+        if (/lente/i.test(m.name)) {
+          // lente translúcida: dá pra ver o olho por trás, como numa foto real
+          m.transparent = true;
+          m.depthWrite = false;
+          if (/espelhada/i.test(m.name)) {
+            m.color.setRGB(0.8, 0.8, 0.8);
+            m.opacity = 0.7;
+            m.metalness = 0.7;
+          } else {
+            m.opacity = 0.58;
+          }
+          m.roughness = Math.max(m.roughness, 0.08);
+          mesh.renderOrder = 2;
+        } else if (!/metal/i.test(m.name)) {
+          // acabamento acetinado em vez de plástico envernizado
+          m.roughness = Math.max(m.roughness, 0.45);
+          m.envMapIntensity = 0.7;
+        }
+        m.needsUpdate = true;
+      }
+    });
   }
 
   /** Vídeo e canvas cobrem a tela inteira com o mesmo recorte (object-fit: cover). */
@@ -314,10 +436,7 @@ class Motor {
       this.cache.set(url, (async () => {
         const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
         const gltf = await new GLTFLoader().loadAsync(url);
-        gltf.scene.traverse((n) => {
-          const mesh = n as THREE_NS.Mesh;
-          if (mesh.isMesh) mesh.renderOrder = 1;
-        });
+        this.prepararMateriais(gltf.scene);
         return gltf.scene;
       })());
     }
@@ -363,6 +482,11 @@ class Motor {
           this.marcarRosto(true);
         }
       }
+      const agora = performance.now();
+      if (agora - this.ultimaMedida > 800) {
+        this.ultimaMedida = agora;
+        this.medirLuz();
+      }
       this.renderer.render(this.cena, this.camera);
     };
     quadro();
@@ -380,6 +504,8 @@ class Motor {
     window.removeEventListener("resize", this.redimensionar);
     this.stream?.getTracks().forEach((t) => t.stop());
     this.detector?.close();
+    this.envAnterior?.dispose();
+    this.pmrem?.dispose();
     this.renderer?.dispose();
   }
 }
