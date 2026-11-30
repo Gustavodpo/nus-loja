@@ -52,9 +52,9 @@ export const PRODUCTS: Product[] = [
   { slug: "aurora-quadrado", nome: "Aurora Quadrado", colecao: "aurora", linha: "casual", formato: "Quadrado", armacao: "Preto brilho", lente: "Fumê", cor: "#0E0E0E", imagem: img("aurora-quadrado"), imagemAlt: img("aurora-quadrado-lateral"), descricao: "Quadrado de cantos suaves em preto brilho, com rebites em losango.", ativo: true, ordem: 8 },
   { slug: "aurora-retangular", nome: "Aurora Retangular", colecao: "aurora", linha: "casual", formato: "Retangular", armacao: "Cristal transparente", lente: "Fumê", cor: "#E7E7E2", imagem: img("aurora-retangular"), imagemAlt: img("aurora-retangular-lateral"), descricao: "Retangular em acetato cristal. Leve, limpo e com lente escura.", ativo: true, ordem: 9 },
   // Coleção Vanguard (esportivo)
-  { slug: "vanguard-branco", nome: "Vanguard", variante: "Branco", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Branco com rosa", lente: "Espelhada multicolor", cor: "#F4F4F2", cor2: "#FF4FB0", imagem: img("vanguard-branco"), imagemAlt: img("vanguard-branco-lateral"), descricao: "Máscara esportiva branca com detalhes rosa e lente espelhada multicolor.", ativo: true, ordem: 10 },
+  { slug: "vanguard-branco", nome: "Vanguard", variante: "Branco", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Branco com hastes magenta", lente: "Espelhada multicolor", cor: "#F4F4F2", cor2: "#9E4F78", imagem: img("vanguard-branco"), imagemAlt: img("vanguard-branco-lateral"), descricao: "Máscara esportiva branca com detalhes rosa e lente espelhada multicolor.", ativo: true, ordem: 10 },
   { slug: "vanguard-preto", nome: "Vanguard", variante: "Preto", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Preto fosco", lente: "Fumê", cor: "#1A1A1A", imagem: img("vanguard-preto"), imagemAlt: img("vanguard-preto-lateral"), descricao: "Máscara esportiva de lente única, frente vazada e haste longa.", ativo: true, ordem: 11 },
-  { slug: "vanguard-grafite", nome: "Vanguard", variante: "Grafite", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Grafite", lente: "Espelhada escura", cor: "#8A8F96", imagem: img("vanguard-grafite"), imagemAlt: img("vanguard-grafite-lateral"), descricao: "Máscara esportiva de lente única em armação grafite.", ativo: true, ordem: 12 },
+  { slug: "vanguard-grafite", nome: "Vanguard", variante: "Grafite", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Grafite", lente: "Espelhada escura", cor: "#8A8F96", imagem: img("vanguard-grafite"), imagemAlt: img("vanguard-grafite-lateral"), descricao: "Máscara esportiva de lente única em armação grafite.", ativo: false /* fora da vitrine até ter foto no padrão (Gusta, 30/11) */, ordem: 12 },
 ];
 
 /** Slugs antigos → novos, para redirecionar links já compartilhados. */
@@ -62,12 +62,12 @@ export const SLUGS_ANTIGOS: Record<string, string> = {
   // nomes da primeira versão
   ambar: "solis-gatinho", mel: "solis-oval-caramelo", noite: "solis-oval-preto", diva: "solis-borboleta",
   mare: "aurora-hexagonal-azul", hexa: "aurora-hexagonal-preto", cristal: "aurora-retangular",
-  "pulse-neon": "vanguard-branco", "pulse-preto": "vanguard-preto", "pulse-grafite": "vanguard-grafite",
+  "pulse-neon": "vanguard-branco", "pulse-preto": "vanguard-preto", "pulse-grafite": "vanguard-preto",
   // numeração do link (29/11)
   "solis-1": "solis-gatinho", "solis-2": "solis-oval-caramelo", "solis-3": "solis-oval-preto", "solis-4": "solis-borboleta",
   "aurora-1": "aurora-hexagonal-azul", "aurora-2": "aurora-hexagonal-nude", "aurora-3": "aurora-hexagonal-preto",
   "aurora-4": "aurora-quadrado", "aurora-5": "aurora-retangular",
-  "vanguard-1": "vanguard-branco", "vanguard-2": "vanguard-preto", "vanguard-3": "vanguard-grafite",
+  "vanguard-1": "vanguard-branco", "vanguard-2": "vanguard-preto", "vanguard-3": "vanguard-preto",
 };
 
 export const FORMATOS = ["Oval", "Gatinho", "Borboleta", "Hexagonal", "Quadrado", "Retangular", "Máscara"] as const;
