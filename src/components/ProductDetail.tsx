@@ -133,6 +133,11 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
           </button>
         </div>
       )}
+      {MODELOS_3D[p.slug] && (
+        <Link href={`/provador?modelo=${p.slug}`} className="btn btn-ghost-ink block" style={{ marginTop: 10 }}>
+          Provar no rosto pela câmera
+        </Link>
+      )}
       {p.estoque === 1 ? (
         <p className="stock-low"><b className="last">Última unidade</b></p>
       ) : !esgotado && p.estoque !== undefined ? (
