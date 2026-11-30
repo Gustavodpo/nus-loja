@@ -22,11 +22,12 @@ const MODELOS = [
   { id: "vanguard-branco", nome: "Vanguard Branco", glb: "/modelos/vanguard-1.glb" },
 ] as const;
 
-type Ajuste = { tamanho: number; altura: number; profundidade: number };
-const AJUSTE_PADRAO: Ajuste = { tamanho: 1, altura: 0, profundidade: 0 };
+type Ajuste = { tamanho: number; altura: number; profundidade: number; haste: number };
+const AJUSTE_PADRAO: Ajuste = { tamanho: 1, altura: 0, profundidade: 0, haste: 7 };
 const BASE_Y = 2.5; // centro da lente na altura dos olhos (cm, rosto canônico)
 const BASE_Z = 0.5; // plaquetas encostando no nariz
-const CHAVE = "nus-provador-ajuste";
+const CHAVE = "nus-provador-ajuste-v2";
+const T_RAD = Math.PI / 180;
 
 type Fase = "inicio" | "carregando" | "ativo" | "erro";
 
@@ -128,6 +129,9 @@ export function Provador() {
               <Controle rotulo="Profundidade" min={-2} max={2} passo={0.05} valor={ajuste.profundidade}
                 mostrar={(v) => `${v > 0 ? "+" : ""}${v.toFixed(1)} cm`}
                 mudar={(v) => setAjuste((a) => ({ ...a, profundidade: v }))} />
+              <Controle rotulo="Haste" min={-4} max={16} passo={0.5} valor={ajuste.haste}
+                mostrar={(v) => `${v.toFixed(0)}°`}
+                mudar={(v) => setAjuste((a) => ({ ...a, haste: v }))} />
               <button className={s.link} onClick={() => setAjuste(AJUSTE_PADRAO)}>Voltar ao padrão</button>
             </div>
           )}
@@ -206,7 +210,10 @@ class Motor {
   private luz!: THREE_NS.DirectionalLight;
   private ambiente!: THREE_NS.HemisphereLight;
   private frontal!: THREE_NS.DirectionalLight;
-  private sombra!: THREE_NS.ShadowMaterial;
+  private sombra!: THREE_NS.MeshBasicMaterial;
+  private contato!: THREE_NS.Mesh;
+  private hastes: THREE_NS.Object3D[] = [];
+  private anguloHaste = AJUSTE_PADRAO.haste;
   private amostra!: HTMLCanvasElement;
   private ctxAmostra!: CanvasRenderingContext2D;
   private texAmostra!: THREE_NS.CanvasTexture;
@@ -256,8 +263,6 @@ class Motor {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = T.SRGBColorSpace;
     this.renderer.toneMapping = T.NeutralToneMapping;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = T.PCFSoftShadowMap;
 
     this.cena = new T.Scene();
     this.camera = new T.PerspectiveCamera(63, video.videoWidth / video.videoHeight, 1, 1000);
@@ -268,16 +273,10 @@ class Motor {
     this.cabeca.visible = false;
     this.cena.add(this.cabeca);
 
-    // Luz principal presa à cabeça, de cima e da frente, que projeta a sombra
-    // do óculos no rosto. A força dela segue o brilho medido na câmera.
+    // Luz principal presa à cabeça, de cima e da frente. A força dela segue o
+    // brilho medido na câmera.
     this.luz = new T.DirectionalLight(0xffffff, 1);
     this.luz.position.set(0, 30, 45);
-    this.luz.castShadow = true;
-    this.luz.shadow.mapSize.set(1024, 1024);
-    this.luz.shadow.radius = 6;
-    this.luz.shadow.bias = -0.002;
-    const sc = this.luz.shadow.camera;
-    sc.left = -11; sc.right = 11; sc.top = 11; sc.bottom = -11; sc.near = 20; sc.far = 90;
     this.cabeca.add(this.luz, this.luz.target);
     this.ambiente = new T.HemisphereLight(0xffffff, 0x444444, 0.3);
     // luz de preenchimento vinda da tela do celular (que ilumina o rosto)
@@ -289,8 +288,12 @@ class Motor {
     // Rosto invisível (malha do rosto canônico): só escreve profundidade, para
     // esconder plaquetas e hastes que ficam atrás do rosto. Um pouco recuado
     // para não cortar a lente em rostos mais planos.
+    // O nariz é achatado (z ≤ 5 cm): narizes reais variam muito e a ponta do
+    // nariz canônico chegava a cortar a lente do lado de lá ao virar o rosto.
+    const vertices = VERTICES.slice();
+    for (let i = 2; i < vertices.length; i += 3) vertices[i] = Math.min(vertices[i], 5);
     const geoRosto = new T.BufferGeometry();
-    geoRosto.setAttribute("position", new T.BufferAttribute(VERTICES, 3));
+    geoRosto.setAttribute("position", new T.BufferAttribute(vertices, 3));
     geoRosto.setIndex(new T.BufferAttribute(TRIANGULOS, 1));
     geoRosto.computeVertexNormals();
     const oclusorRosto = new T.Mesh(geoRosto, new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide }));
@@ -300,17 +303,38 @@ class Motor {
 
     // Parte de trás da cabeça (o rosto canônico só tem a frente).
     const nuca = new T.Mesh(new T.SphereGeometry(1, 32, 24), new T.MeshBasicMaterial({ colorWrite: false }));
-    nuca.scale.set(7.2, 9.5, 8);
+    nuca.scale.set(7.6, 9.5, 8);
     nuca.position.set(0, 1, -4.5);
     nuca.renderOrder = -2;
     this.cabeca.add(nuca);
 
-    // A mesma malha recebe a sombra do óculos (só a sombra aparece).
-    this.sombra = new T.ShadowMaterial({ opacity: 0.35, transparent: true, depthWrite: false });
-    const receptor = new T.Mesh(geoRosto, this.sombra);
-    receptor.receiveShadow = true;
-    receptor.renderOrder = -1;
-    this.cabeca.add(receptor);
+    // Orelhas invisíveis: a ponta da haste passa por trás da orelha, como num
+    // óculos de verdade, em vez de ficar por cima dela.
+    for (const lado of [-1, 1]) {
+      const orelha = new T.Mesh(new T.SphereGeometry(1, 20, 16), new T.MeshBasicMaterial({ colorWrite: false }));
+      orelha.scale.set(1.3, 3.2, 2.2);
+      orelha.position.set(lado * 8.1, 1.4, -5.2);
+      orelha.renderOrder = -2;
+      this.cabeca.add(orelha);
+    }
+
+    // Sombra de contato leve onde as plaquetas encostam no nariz.
+    const grad = document.createElement("canvas");
+    grad.width = grad.height = 64;
+    const g = grad.getContext("2d")!;
+    const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0, "rgba(0,0,0,1)");
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 64, 64);
+    this.sombra = new T.MeshBasicMaterial({
+      map: new T.CanvasTexture(grad), transparent: true, opacity: 0.3, depthWrite: false, depthTest: false,
+    });
+    const contato = new T.Mesh(new T.PlaneGeometry(3.4, 2.4), this.sombra);
+    contato.position.set(0, 2.0, 5.6);
+    contato.renderOrder = -1;
+    this.contato = contato;
+    this.cabeca.add(contato);
 
     this.suporte = new T.Group();
     this.cabeca.add(this.suporte);
@@ -363,7 +387,7 @@ class Motor {
     this.frontal.color.copy(cor);
     this.frontal.intensity = 0.5 + L * 1.2;
     this.ambiente.intensity = 0.3 + L * 0.4;
-    this.sombra.opacity = 0.25 + L * 0.3;
+    this.sombra.opacity = 0.12 + L * 0.2;
     this.cena.environmentIntensity = 0.8 + L * 0.7;
 
     this.texAmostra.needsUpdate = true;
@@ -380,8 +404,6 @@ class Motor {
       if (!mesh.isMesh) return;
       mesh.renderOrder = 1;
       const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE_NS.MeshStandardMaterial[];
-      const lente = mats.some((m) => /lente/i.test(m.name));
-      mesh.castShadow = !lente;
       for (const m of mats) {
         if (/lente/i.test(m.name)) {
           // lente translúcida: dá pra ver o olho por trás, como numa foto real
@@ -424,9 +446,39 @@ class Motor {
   }
 
   ajustar(a: Ajuste) {
-    if (!this.suporte) return;
+    if (!this.suporte || !this.contato) return;
     this.suporte.position.set(0, BASE_Y + a.altura, BASE_Z + a.profundidade);
     this.suporte.scale.setScalar(100 * a.tamanho);
+    this.contato.position.y = 2.0 + a.altura;
+    this.anguloHaste = a.haste;
+    for (const h of this.hastes) h.rotation.x = -T_RAD * a.haste;
+  }
+
+  /**
+   * Põe cada haste (e a logo nela) dentro de um pivô na dobradiça, para poder
+   * inclinar a haste para baixo até a orelha (as orelhas ficam abaixo dos olhos).
+   */
+  private montarHastes(raiz: THREE_NS.Object3D) {
+    const T = this.T;
+    for (const lado of [-1, 1]) {
+      const pivo = new T.Group();
+      pivo.position.set(lado * 0.072, 0.022, 0);
+      pivo.rotation.x = -T_RAD * this.anguloHaste;
+      const partes: THREE_NS.Object3D[] = [];
+      raiz.traverse((n) => {
+        if (!/^(Haste|NUS)/.test(n.name)) return;
+        const centro = new T.Box3().setFromObject(n).getCenter(new T.Vector3());
+        if (Math.sign(centro.x) === lado) partes.push(n);
+      });
+      if (!partes.length) continue;
+      for (const n of partes) {
+        n.parent?.remove(n);
+        n.position.sub(pivo.position);
+        pivo.add(n);
+      }
+      raiz.add(pivo);
+      this.hastes.push(pivo);
+    }
   }
 
   async trocarModelo(url: string) {
@@ -437,6 +489,7 @@ class Motor {
         const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
         const gltf = await new GLTFLoader().loadAsync(url);
         this.prepararMateriais(gltf.scene);
+        this.montarHastes(gltf.scene);
         return gltf.scene;
       })());
     }
