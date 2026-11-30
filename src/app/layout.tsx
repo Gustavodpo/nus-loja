@@ -13,7 +13,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 /** Recarrega o catálogo do Supabase a cada 5 min (ISR). */
-export const revalidate = 300;
+export const revalidate = 60; // estoque atualizado a cada minuto
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),

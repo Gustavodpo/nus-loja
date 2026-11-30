@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { COLECOES, STORE, type Colecao } from "@/config/store";
 import { MODELOS_3D } from "@/data/modelos3d";
 import { brl } from "@/lib/format";
@@ -17,9 +17,18 @@ export type HeroItem = { colecao: Colecao; p: ProductView; total: number };
  */
 export function Hero3D({ items }: { items: HeroItem[] }) {
   const [i, setI] = useState(0);
+  // Rodízio automático entre as coleções até a pessoa interagir (aba, 3D ou CTA).
+  const [auto, setAuto] = useState(true);
   const { colecao, p, total } = items[i];
   const c = COLECOES[colecao];
-  const src = MODELOS_3D[p.slug];
+  const parar = () => setAuto(false);
+
+  useEffect(() => {
+    if (!auto || items.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => setI((n) => (n + 1) % items.length), 5000);
+    return () => window.clearInterval(t);
+  }, [auto, items.length]);
 
   return (
     <section className="h3d">
@@ -36,26 +45,34 @@ export function Hero3D({ items }: { items: HeroItem[] }) {
           <p>Uma marca que nasceu em 2019 com uma ideia: entrega. Parte dos lucros vai pra caridade, e o frete é grátis pra todo o Brasil.</p>
           <div className="h3d-tabs" role="tablist" aria-label="Coleções">
             {items.map((x, k) => (
-              <button key={x.colecao} role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => setI(k)}>
+              <button key={x.colecao} role="tab" aria-selected={k === i} className={k === i ? "on" : ""} onClick={() => { parar(); setI(k); }}>
                 {COLECOES[x.colecao].nome}
               </button>
             ))}
           </div>
           <div className="hero-ctas">
             <Link href={`/colecao/${colecao}`} className="btn btn-sun">Ver coleção {c.nome} <Icon name="arrow" /></Link>
-            <Link href={`/produto/${p.slug}`} className="btn btn-ghost">Girar em 360°</Link>
+            <Link href={`/produto/${p.slug}`} className="btn btn-ghost" onClick={parar}>Girar em 360°</Link>
           </div>
         </div>
 
         <div className="h3d-stage">
           <div className="h3d-sun" />
-          {src && <Viewer3D key={src} src={src} alt={`Óculos ${p.nomeCompleto} em 3D`} />}
+          {/* Os três ficam montados e trocam com fade, sem tela vazia entre um e outro. */}
+          {items.map((x, k) => {
+            const s = MODELOS_3D[x.p.slug];
+            return s ? (
+              <div key={x.colecao} className={`h3d-model${k === i ? " on" : ""}`} aria-hidden={k !== i}>
+                <Viewer3D src={s} alt={`Óculos ${x.p.nomeCompleto} em 3D`} onInteract={parar} />
+              </div>
+            ) : null;
+          })}
           <div className="h3d-chips">
             <span className="h3d-chip"><b>Frete grátis</b>pra todo o Brasil</span>
             <span className="h3d-chip"><b>{STORE.parcelasMax}x sem juros</b>no cartão</span>
             <span className="h3d-chip"><b>UV400</b>lente em policarbonato</span>
           </div>
-          <Link href={`/produto/${p.slug}`} className="h3d-tag">
+          <Link key={p.slug} href={`/produto/${p.slug}`} className="h3d-tag">
             <span>
               <b>{p.nomeCompleto}</b>
               <small>{c.resumo.split(".")[0]} · {total} modelos</small>

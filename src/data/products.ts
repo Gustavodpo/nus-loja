@@ -33,11 +33,13 @@ export type Product = {
   precoOverride?: number | null;
   protecaoUV?: string | null;
   medidas?: string | null;
+  /** Unidades disponíveis agora (calculado em src/lib/estoque.ts). undefined = sem controle. */
+  estoque?: number;
   ativo: boolean;
   ordem: number;
 };
 
-const img = (f: string) => `/produtos/v2/${f}.jpg`;
+const img = (f: string) => `/produtos/v4/${f}.jpg`;
 
 export const PRODUCTS: Product[] = [
   // Coleção Solis
@@ -52,22 +54,44 @@ export const PRODUCTS: Product[] = [
   { slug: "aurora-quadrado", nome: "Aurora Quadrado", colecao: "aurora", linha: "casual", formato: "Quadrado", armacao: "Preto brilho", lente: "Fumê", cor: "#0E0E0E", imagem: img("aurora-quadrado"), imagemAlt: img("aurora-quadrado-lateral"), descricao: "Quadrado de cantos suaves em preto brilho, com rebites em losango.", ativo: true, ordem: 8 },
   { slug: "aurora-retangular", nome: "Aurora Retangular", colecao: "aurora", linha: "casual", formato: "Retangular", armacao: "Cristal transparente", lente: "Fumê", cor: "#E7E7E2", imagem: img("aurora-retangular"), imagemAlt: img("aurora-retangular-lateral"), descricao: "Retangular em acetato cristal. Leve, limpo e com lente escura.", ativo: true, ordem: 9 },
   // Coleção Vanguard (esportivo)
-  { slug: "vanguard-branco", nome: "Vanguard", variante: "Branco", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Branco com rosa", lente: "Espelhada multicolor", cor: "#F4F4F2", cor2: "#FF4FB0", imagem: img("vanguard-branco"), imagemAlt: img("vanguard-branco-lateral"), descricao: "Máscara esportiva branca com detalhes rosa e lente espelhada multicolor.", ativo: true, ordem: 10 },
+  { slug: "vanguard-branco", nome: "Vanguard", variante: "Branco", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Branco com hastes magenta", lente: "Espelhada multicolor", cor: "#F4F4F2", cor2: "#9E4F78", imagem: img("vanguard-branco"), imagemAlt: img("vanguard-branco-lateral"), descricao: "Máscara esportiva branca com detalhes rosa e lente espelhada multicolor.", ativo: true, ordem: 10 },
   { slug: "vanguard-preto", nome: "Vanguard", variante: "Preto", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Preto fosco", lente: "Fumê", cor: "#1A1A1A", imagem: img("vanguard-preto"), imagemAlt: img("vanguard-preto-lateral"), descricao: "Máscara esportiva de lente única, frente vazada e haste longa.", ativo: true, ordem: 11 },
-  { slug: "vanguard-grafite", nome: "Vanguard", variante: "Grafite", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Grafite", lente: "Espelhada escura", cor: "#8A8F96", imagem: img("vanguard-grafite"), imagemAlt: img("vanguard-grafite-lateral"), descricao: "Máscara esportiva de lente única em armação grafite.", ativo: true, ordem: 12 },
+  { slug: "vanguard-grafite", nome: "Vanguard", variante: "Grafite", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Grafite", lente: "Espelhada escura", cor: "#8A8F96", imagem: img("vanguard-grafite"), imagemAlt: img("vanguard-grafite-lateral"), descricao: "Máscara esportiva de lente única em armação grafite.", ativo: false /* fora da vitrine até ter foto no padrão (Gusta, 30/11) */, ordem: 12 },
 ];
 
 /** Slugs antigos → novos, para redirecionar links já compartilhados. */
+/**
+ * Estoque contado pelo Gusta. A loja desconta sozinha o que for vendido
+ * (pedido pago, ou aguardando pagamento há menos de 30 min) a partir de
+ * ESTOQUE_CONTADO_EM. Para atualizar: troque os números e a data.
+ * Modelo fora da lista = sem controle de estoque.
+ */
+export const ESTOQUE_CONTADO_EM = "2026-11-30T22:21:00Z";
+export const ESTOQUE: Record<string, number> = {
+  "solis-gatinho": 1, // Solis 1
+  "solis-oval-caramelo": 2, // Solis 2
+  "solis-oval-preto": 2, // Solis 3
+  "solis-borboleta": 2, // Solis 4
+  "aurora-hexagonal-azul": 1, // Aurora 1
+  "aurora-hexagonal-nude": 0, // Aurora 2 (1 com avaria, não vender)
+  "aurora-hexagonal-preto": 2, // Aurora 3
+  "aurora-quadrado": 1, // Aurora 4
+  "aurora-retangular": 1, // Aurora 5
+  "vanguard-branco": 2, // Vanguard 1
+  "vanguard-preto": 1, // Vanguard 2
+  "vanguard-grafite": 0, // Vanguard 3 (fora da vitrine)
+};
+
 export const SLUGS_ANTIGOS: Record<string, string> = {
   // nomes da primeira versão
   ambar: "solis-gatinho", mel: "solis-oval-caramelo", noite: "solis-oval-preto", diva: "solis-borboleta",
   mare: "aurora-hexagonal-azul", hexa: "aurora-hexagonal-preto", cristal: "aurora-retangular",
-  "pulse-neon": "vanguard-branco", "pulse-preto": "vanguard-preto", "pulse-grafite": "vanguard-grafite",
+  "pulse-neon": "vanguard-branco", "pulse-preto": "vanguard-preto", "pulse-grafite": "vanguard-preto",
   // numeração do link (29/11)
   "solis-1": "solis-gatinho", "solis-2": "solis-oval-caramelo", "solis-3": "solis-oval-preto", "solis-4": "solis-borboleta",
   "aurora-1": "aurora-hexagonal-azul", "aurora-2": "aurora-hexagonal-nude", "aurora-3": "aurora-hexagonal-preto",
   "aurora-4": "aurora-quadrado", "aurora-5": "aurora-retangular",
-  "vanguard-1": "vanguard-branco", "vanguard-2": "vanguard-preto", "vanguard-3": "vanguard-grafite",
+  "vanguard-1": "vanguard-branco", "vanguard-2": "vanguard-preto", "vanguard-3": "vanguard-preto",
 };
 
 export const FORMATOS = ["Oval", "Gatinho", "Borboleta", "Hexagonal", "Quadrado", "Retangular", "Máscara"] as const;

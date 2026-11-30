@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { SLUGS_ANTIGOS } from "./src/data/products";
+import { PRODUCTS, SLUGS_ANTIGOS } from "./src/data/products";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
       { source: "/colecao/casual", destination: "/colecao", permanent: true },
       { source: "/colecao/esportivo", destination: "/colecao/vanguard", permanent: true },
       // Nomes antigos dos modelos → nomes novos.
+      // Produtos fora da vitrine levam pra coleção (temporário, volta quando reativar).
+      ...PRODUCTS.filter((p) => !p.ativo).map((p) => ({ source: `/produto/${p.slug}`, destination: `/colecao/${p.colecao ?? ""}`, permanent: false })),
       ...Object.entries(SLUGS_ANTIGOS).map(([de, para]) => ({ source: `/produto/${de}`, destination: `/produto/${para}`, permanent: true })),
     ];
   },
