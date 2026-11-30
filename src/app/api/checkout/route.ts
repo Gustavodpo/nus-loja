@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   if (semEstoque) {
     const n = semEstoque.product.estoque ?? 0;
     return NextResponse.json(
-      { erro: n > 0 ? `${nomeCompleto(semEstoque.product)}: só ${n === 1 ? "temos 1 unidade" : `temos ${n} unidades`}. Ajuste a quantidade na sacola.` : `${nomeCompleto(semEstoque.product)} esgotou. Tire da sacola pra continuar.` },
+      { erro: n > 0 ? `${nomeCompleto(semEstoque.product)}: só ${n === 1 ? "temos 1 unidade" : `temos ${n} unidades`}. Ajuste a quantidade na sacola.` : `${nomeCompleto(semEstoque.product)} volta em breve. Tire da sacola pra continuar.` },
       { status: 409 },
     );
   }

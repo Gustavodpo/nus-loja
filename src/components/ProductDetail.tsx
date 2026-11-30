@@ -118,7 +118,7 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
             target="_blank"
             rel="noopener"
           >
-            Esgotado · me avise quando voltar
+            Volta em breve · me avise no WhatsApp
           </a>
         </div>
       ) : (
@@ -160,7 +160,7 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
       </div>
       <div className={`sticky-buy ${sticky ? "show" : ""}`}>
         <div className="meta"><b>{p.nomeCompleto}</b><span>{p.precoAntigo && <s className="de">{brl(p.precoAntigo)}</s>}{brl(p.preco)} · frete grátis</span></div>
-        {esgotado ? <span className="chip dark">Esgotado</span> : <button className="btn btn-ink" onClick={() => add(p.slug)}>Adicionar</button>}
+        {esgotado ? <span className="chip dark">Volta em breve</span> : <button className="btn btn-ink" onClick={() => add(p.slug)}>Adicionar</button>}
       </div>
     </div>
   );

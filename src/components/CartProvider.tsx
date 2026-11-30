@@ -70,7 +70,7 @@ export function CartProvider({ catalog, children }: { catalog: ProductView[]; ch
     const cur = lines.find((l) => l.slug === slug);
     const max = p.estoque ?? 20;
     const tem = cur?.qtd ?? 0;
-    if (max <= 0) return toast(`${p.nomeCompleto} está esgotado`);
+    if (max <= 0) return toast(`${p.nomeCompleto} volta em breve`);
     if (tem >= max) return toast(max === 1 ? "Só temos 1 unidade desse modelo" : `Só temos ${max} unidades desse modelo`);
     const n = Math.min(qtd, max - tem);
     persist(cur ? lines.map((l) => (l.slug === slug ? { ...l, qtd: l.qtd + n } : l)) : [...lines, { slug, qtd: n }]);
@@ -79,7 +79,7 @@ export function CartProvider({ catalog, children }: { catalog: ProductView[]; ch
   };
   const setQtd = (slug: string, qtd: number) => {
     const max = catalog.find((x) => x.slug === slug)?.estoque ?? 20;
-    if (qtd > max) return toast(max <= 0 ? "Esse modelo esgotou" : max === 1 ? "Só temos 1 unidade desse modelo" : `Só temos ${max} unidades desse modelo`);
+    if (qtd > max) return toast(max <= 0 ? "Esse modelo volta em breve" : max === 1 ? "Só temos 1 unidade desse modelo" : `Só temos ${max} unidades desse modelo`);
     persist(qtd <= 0 ? lines.filter((l) => l.slug !== slug) : lines.map((l) => (l.slug === slug ? { ...l, qtd } : l)));
   };
   const clear = () => persist([]);
