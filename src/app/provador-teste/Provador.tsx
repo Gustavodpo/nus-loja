@@ -426,17 +426,16 @@ class Motor {
       const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE_NS.MeshStandardMaterial[];
       for (const m of mats) {
         if (/lente/i.test(m.name)) {
-          // Lente fiel ao produto: nas fotos reais a fumê deixa passar só uns 5%
-          // da luz (fundo branco vira cinza 48/255) e a espelhada é quase opaca.
-          // O olho só aparece de leve, como na vida real.
+          // Lente fiel ao produto: na foto oficial dá para ver a haste através
+          // da fumê, de leve (~20% de transmissão); a espelhada deixa passar menos.
           m.transparent = true;
           m.depthWrite = false;
           if (/espelhada/i.test(m.name)) {
-            m.opacity = 0.94;
+            m.opacity = 0.88;
             m.envMapIntensity = 2.2; // espelho: reflete o ambiente com força, como na foto
           } else {
-            m.color.setRGB(0.03, 0.034, 0.038);
-            m.opacity = 0.93;
+            m.color.setRGB(0.05, 0.056, 0.062);
+            m.opacity = 0.8;
           }
           mesh.renderOrder = 2;
         } else if (!/metal/i.test(m.name)) {
@@ -499,6 +498,7 @@ class Motor {
       }
       raiz.add(pivo);
       this.hastes.push(pivo);
+      (raiz.userData.hastes ??= []).push(pivo);
     }
   }
 
@@ -562,9 +562,28 @@ class Motor {
         this.ultimaMedida = agora;
         this.medirLuz();
       }
+      this.esconderHasteDoFundo();
       this.renderer.render(this.cena, this.camera);
     };
     quadro();
+  }
+
+  /**
+   * Com o rosto virado, a haste do lado de lá fica atrás da cabeça. Em vez de
+   * depender só da cabeça invisível (que nunca bate 100% com a cabeça real),
+   * escondemos essa haste inteira quando o rosto vira mais que um pouco.
+   */
+  private esconderHasteDoFundo() {
+    const par = this.atual?.userData.hastes as THREE_NS.Object3D[] | undefined;
+    if (!par || par.length < 2 || !this.cabeca.visible) return;
+    const T = this.T;
+    this.cabeca.updateMatrixWorld(true);
+    const [esq, dir] = par;
+    // diferença de distância até a câmera entre as duas dobradiças (cm);
+    // 2,5 cm ≈ rosto virado uns 10°
+    const dif = esq.getWorldPosition(new T.Vector3()).length() - dir.getWorldPosition(new T.Vector3()).length();
+    esq.visible = dif < 2.5;
+    dir.visible = dif > -2.5;
   }
 
   private marcarRosto(sem: boolean) {
