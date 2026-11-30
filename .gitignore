@@ -41,3 +41,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /out-preview
+
+# WASM do provador virtual (copiado de node_modules no build)
+/public/provador/wasm/
