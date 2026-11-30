@@ -53,7 +53,7 @@ export function Hero3D({ items }: { items: HeroItem[] }) {
           <div className="h3d-chips">
             <span className="h3d-chip"><b>Frete grátis</b>pra todo o Brasil</span>
             <span className="h3d-chip"><b>{STORE.parcelasMax}x sem juros</b>no cartão</span>
-            <span className="h3d-chip"><b>{STORE.diasTroca} dias</b>pra trocar</span>
+            <span className="h3d-chip"><b>UV400</b>lente em policarbonato</span>
           </div>
           <Link href={`/produto/${p.slug}`} className="h3d-tag">
             <span>

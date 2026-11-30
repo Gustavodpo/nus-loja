@@ -6,7 +6,8 @@ import type { Colecao, Linha } from "@/config/store";
  * /public/produtos. Trocar pelas fotos oficiais quando chegarem
  * (mesmo nome de arquivo = nada mais muda).
  *
- * PENDENTE: proteção UV e medidas (lente/ponte/haste) de cada modelo.
+ * Lentes: policarbonato UV400 em todos (src/config/store.ts → lentes).
+ * PENDENTE: medidas (lente/ponte/haste) de cada modelo.
  */
 export type Product = {
   slug: string;
