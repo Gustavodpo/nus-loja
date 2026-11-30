@@ -38,11 +38,34 @@ const AJUSTE_PADRAO: Ajuste = { tamanho: 1, altura: 0, profundidade: 0, haste: 8
 // e a frente da lente a 5,7 cm do centro do rosto canônico (cm).
 const BASE_Y = 2.5;
 const BASE_Z = 5.7;
+// Lente alta (máscara esportiva) não pode subir acima da sobrancelha: o alto
+// da lente fica no máximo aqui, e o óculos desce o que passar.
+const TOPO_LENTE = 4.5;
+// Onde a haste apoia na orelha (rosto canônico, cm): a haste abre da
+// dobradiça até esse ponto, como num óculos de verdade apoiado na cabeça.
+const ORELHA_X = 7.7;
+const ORELHA_Z = -3.5;
+// Medida do rosto pela íris: o diâmetro da íris é quase igual em todo adulto
+// (11,7 mm), então serve de régua para a distância entre as pupilas. O rosto
+// canônico do MediaPipe tem 63 mm entre pupilas.
+const IRIS_MM = 11.7;
+const DP_CANONICA = 63;
 const CHAVE = "nus-provador-ajuste-v3";
 const T_RAD = Math.PI / 180;
 // Teste interno: ?giro=40 gira a cabeça detectada (graus) para conferir hastes.
 const GIRO_TESTE = typeof location === "undefined" ? 0 : Number(new URLSearchParams(location.search).get("giro") || 0) * T_RAD;
 
+// Lateral do rosto canônico na altura da haste (x, z em cm, já com o recuo do
+// oclusor), para saber o quanto o rosto invisível pode ser largo sem engolir
+// a haste.
+const LATERAL: [number, number][] = (() => {
+  const l: [number, number][] = [];
+  for (let i = 0; i < VERTICES.length; i += 3) {
+    const x = Math.abs(VERTICES[i]), y = VERTICES[i + 1], z = VERTICES[i + 2] - 0.6;
+    if (x > 5 && y > 1.5 && y < 5) l.push([x, z]);
+  }
+  return l;
+})();
 type Fase = "inicio" | "carregando" | "ativo" | "erro";
 
 export function Provador() {
@@ -52,6 +75,7 @@ export function Provador() {
   const [semRosto, setSemRosto] = useState(true);
   const [painel, setPainel] = useState(false);
   const [ajuste, setAjuste] = useState<Ajuste>(AJUSTE_PADRAO);
+  const [dp, setDp] = useState(0);
 
   const palco = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -63,6 +87,9 @@ export function Provador() {
       const salvo = localStorage.getItem(CHAVE);
       if (salvo) setAjuste({ ...AJUSTE_PADRAO, ...JSON.parse(salvo) });
     } catch {}
+    // /provador?modelo=aurora-quadrado abre direto no modelo da página do produto
+    const pedido = new URLSearchParams(location.search).get("modelo");
+    if (MODELOS.some((m) => m.id === pedido)) setModelo(pedido as (typeof MODELOS)[number]["id"]);
     return () => motor.current?.parar();
   }, []);
 
@@ -76,7 +103,8 @@ export function Provador() {
   useEffect(() => {
     const m = MODELOS.find((x) => x.id === modelo);
     if (m) motor.current?.trocarModelo(m.arq);
-  }, [modelo]);
+    document.querySelector(`[data-chip="${modelo}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [modelo, fase]);
 
   const iniciar = useCallback(async () => {
     if (!video.current || !tela.current || !palco.current) return;
@@ -87,6 +115,7 @@ export function Provador() {
         tela: tela.current,
         palco: palco.current,
         aoMudarRosto: setSemRosto,
+        aoMedirRosto: setDp,
       });
       motor.current = m;
       m.ajustar(ajuste);
@@ -110,7 +139,7 @@ export function Provador() {
 
       <header className={s.topo}>
         <Logo style={{ height: 26, color: "var(--sun)" }} />
-        <span className={s.selo}>Provador virtual · teste</span>
+        <span className={s.selo}>Provador virtual</span>
       </header>
 
       {fase !== "ativo" && (
@@ -149,11 +178,11 @@ export function Provador() {
               <button className={s.link} onClick={() => setAjuste(AJUSTE_PADRAO)}>Voltar ao padrão</button>
             </div>
           )}
-          <MedidaAtual arq={MODELOS.find((m) => m.id === modelo)!.arq} />
+          <MedidaAtual arq={MODELOS.find((m) => m.id === modelo)!.arq} dp={dp} />
           <div className={s.linha}>
             <div className={s.chips}>
               {MODELOS.map((m) => (
-                <button key={m.id} className={s.chip} data-on={m.id === modelo || undefined} onClick={() => setModelo(m.id)}>
+                <button key={m.id} className={s.chip} data-chip={m.id} data-on={m.id === modelo || undefined} onClick={() => setModelo(m.id)}>
                   {m.nome}
                 </button>
               ))}
@@ -169,12 +198,13 @@ export function Provador() {
 }
 
 /** Mostra a medida real usada (a mesma gravada na haste do óculos). */
-function MedidaAtual({ arq }: { arq: string }) {
+function MedidaAtual({ arq, dp }: { arq: string; dp: number }) {
   const m = MEDIDAS[arq];
   if (!m) return null;
   return (
     <p className={s.medida}>
-      Tamanho real {m.tamanho} · frente {m.largura} mm · lente {m.alturaLente} mm de altura
+      Tamanho real {m.tamanho} · frente {m.largura} mm · lente {m.alturaLente} mm
+      {dp > 0 && <><br />Seu rosto: {dp} mm entre as pupilas (medido pela câmera)</>}
     </p>
   );
 }
@@ -210,6 +240,7 @@ type Opcoes = {
   tela: HTMLCanvasElement;
   palco: HTMLDivElement;
   aoMudarRosto: (semRosto: boolean) => void;
+  aoMedirRosto: (dpMm: number) => void;
 };
 
 class Motor {
@@ -240,8 +271,13 @@ class Motor {
   private frontal!: THREE_NS.DirectionalLight;
   private sombra!: THREE_NS.MeshBasicMaterial;
   private contato!: THREE_NS.Mesh;
-  private hastes: THREE_NS.Object3D[] = [];
-  private anguloHaste = AJUSTE_PADRAO.haste;
+  private ajusteAtual: Ajuste = AJUSTE_PADRAO;
+  private oclusorRosto!: THREE_NS.Mesh;
+  private nuca!: THREE_NS.Mesh;
+  // tamanho do rosto da pessoa em relação ao rosto canônico (1 = 63 mm entre pupilas)
+  private escalaRosto = 1;
+  private amostrasDp: number[] = [];
+  private dpAvisado = 0;
   private amostra!: HTMLCanvasElement;
   private ctxAmostra!: CanvasRenderingContext2D;
   private texAmostra!: THREE_NS.CanvasTexture;
@@ -316,18 +352,21 @@ class Motor {
     // Rosto invisível (malha do rosto canônico): só escreve profundidade, para
     // esconder plaquetas e hastes que ficam atrás do rosto. Um pouco recuado
     // para não cortar a lente em rostos mais planos.
-    // O nariz é achatado (z ≤ 5 cm): narizes reais variam muito e a ponta do
-    // nariz canônico chegava a cortar a lente do lado de lá ao virar o rosto.
+    // O nariz fica quase inteiro (só a ponta é aparada em 7 cm): com o rosto
+    // virado, ele precisa esconder a plaqueta e o canto da lente do lado de lá.
     const vertices = VERTICES.slice();
-    for (let i = 2; i < vertices.length; i += 3) vertices[i] = Math.min(vertices[i], 5);
+    for (let i = 2; i < vertices.length; i += 3) vertices[i] = Math.min(vertices[i], 7);
     const geoRosto = new T.BufferGeometry();
     geoRosto.setAttribute("position", new T.BufferAttribute(vertices, 3));
     geoRosto.setIndex(new T.BufferAttribute(TRIANGULOS, 1));
     geoRosto.computeVertexNormals();
     // Teste interno: ?ver=1 mostra os oclusores em rosa.
     const ver = new URLSearchParams(location.search).has("ver");
-    const matOclusor = () => ver
-      ? new T.MeshNormalMaterial({ side: T.DoubleSide })
+    const semOclusor = new URLSearchParams(location.search).has("sem");
+    const matOclusor = () => semOclusor
+      ? new T.MeshBasicMaterial({ visible: false })
+      : ver
+      ? new T.MeshNormalMaterial({ side: T.DoubleSide, transparent: true, opacity: 0.5 })
       : new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide });
     const oclusorRosto = new T.Mesh(geoRosto, matOclusor());
     // Um pouco recuado e mais estreito que o rosto canônico: a haste encosta na
@@ -336,6 +375,7 @@ class Motor {
     oclusorRosto.scale.x = 0.92;
     oclusorRosto.renderOrder = -2;
     this.cabeca.add(oclusorRosto);
+    this.oclusorRosto = oclusorRosto;
 
     // Parte de trás da cabeça (o rosto canônico só tem a frente).
     const nuca = new T.Mesh(new T.SphereGeometry(1, 32, 24), matOclusor());
@@ -343,6 +383,7 @@ class Motor {
     nuca.position.set(0, 1, -4.5);
     nuca.renderOrder = -2;
     this.cabeca.add(nuca);
+    this.nuca = nuca;
 
     // Orelhas invisíveis: a haste aparece até o alto da orelha e a ponta some
     // atrás dela, como num óculos de verdade.
@@ -495,12 +536,82 @@ class Motor {
   }
 
   ajustar(a: Ajuste) {
+    this.ajusteAtual = a;
+    this.aplicar();
+  }
+
+  /**
+   * Põe o óculos atual no rosto: tamanho real dividido pelo tamanho do rosto
+   * medido, lente alta desce para não passar da sobrancelha, hastes abrem até
+   * a orelha e a cabeça invisível fica mais estreita que as hastes.
+   */
+  private aplicar() {
     if (!this.suporte || !this.contato) return;
-    this.suporte.position.set(0, BASE_Y + a.altura, BASE_Z + a.profundidade);
-    this.suporte.scale.setScalar(100 * a.tamanho);
-    this.contato.position.y = 2.0 + a.altura;
-    this.anguloHaste = a.haste;
-    for (const h of this.hastes) h.rotation.x = -T_RAD * a.haste;
+    const T = this.T, a = this.ajusteAtual;
+    const k = a.tamanho / this.escalaRosto;
+    const h = ((this.atual?.userData.alturaLente as number | undefined) ?? 4) * k;
+    const yLente = Math.min(BASE_Y, TOPO_LENTE - h / 2) + a.altura;
+    const zFrente = BASE_Z + a.profundidade;
+    this.suporte.position.set(0, yLente, zFrente);
+    this.suporte.scale.setScalar(100 * k);
+    this.contato.position.y = Math.min(2.0, yLente - 0.5);
+
+    const hastes = (this.atual?.userData.hastes as THREE_NS.Object3D[] | undefined) ?? [];
+    let largura = 0.92;
+    let xMin = Infinity;
+    for (const p of hastes) {
+      const d = p.userData.dobradica as { x: number; z: number };
+      const xh = Math.abs(d.x) * k, zh = zFrente + d.z * k;
+      xMin = Math.min(xMin, xh);
+      const abre = T.MathUtils.clamp(Math.atan2(ORELHA_X - xh, zh - ORELHA_Z), 0, 15 * T_RAD);
+      p.rotation.order = "YXZ";
+      p.rotation.set(-T_RAD * a.haste, -Math.sign(d.x) * abre, 0);
+      // a lateral do rosto invisível fica 2 mm por dentro do caminho da haste
+      // (senão a haste some), mas o mais larga possível (senão a haste aparece
+      // por cima da bochecha quando o rosto está de frente)
+      const tg = Math.tan(abre);
+      for (const [x, z] of LATERAL) {
+        if (z > zh) continue;
+        const caminho = xh + (zh - z) * tg;
+        largura = Math.min(largura, (caminho - 0.2) / x);
+      }
+    }
+    if (Number.isFinite(xMin)) {
+      this.oclusorRosto.scale.x = T.MathUtils.clamp(largura, 0.75, 0.92);
+      this.nuca.scale.x = T.MathUtils.clamp(xMin - 0.5, 5.5, 6.9);
+    }
+  }
+
+  /**
+   * Mede a distância entre as pupilas usando a íris como régua e acerta o
+   * tamanho do óculos ao rosto de quem está provando. Só mede com o rosto de
+   * frente e usa a mediana de vários quadros.
+   */
+  private medirRosto(lm: { x: number; y: number }[], q: THREE_NS.Quaternion) {
+    if (lm.length < 478) return;
+    const frente = new this.T.Vector3(0, 0, 1).applyQuaternion(q);
+    if (Math.abs(frente.x) > 0.2 || Math.abs(frente.y) > 0.3) return;
+    const W = this.o.video.videoWidth, H = this.o.video.videoHeight;
+    const d = (a: number, b: number) => Math.hypot((lm[a].x - lm[b].x) * W, (lm[a].y - lm[b].y) * H);
+    const iris = (d(469, 471) + d(470, 472) + d(474, 476) + d(475, 477)) / 4;
+    if (iris < 6) return; // rosto longe demais para medir
+    const dp = (IRIS_MM * d(468, 473)) / iris;
+    if (dp < 50 || dp > 78) return;
+    const am = this.amostrasDp;
+    am.push(dp);
+    if (am.length > 150) am.shift();
+    if (am.length < 20) return;
+    const med = [...am].sort((x, y) => x - y)[am.length >> 1];
+    const esc = this.T.MathUtils.clamp(med / DP_CANONICA, 0.88, 1.12);
+    if (Math.abs(esc - this.escalaRosto) > 0.004) {
+      this.escalaRosto = esc;
+      this.aplicar();
+    }
+    const mm = Math.round(med);
+    if (mm !== this.dpAvisado) {
+      this.dpAvisado = mm;
+      this.o.aoMedirRosto(mm);
+    }
   }
 
   /**
@@ -515,7 +626,7 @@ class Motor {
       const partes: THREE_NS.Object3D[] = [];
       const caixaHaste = new T.Box3();
       raiz.traverse((n) => {
-        if (n === raiz || !n.name) return;
+        if (n === raiz || !n.name || n.parent?.userData.pivo) return;
         const caixa = new T.Box3().setFromObject(n);
         if (caixa.isEmpty()) return;
         const centro = caixa.getCenter(new T.Vector3());
@@ -529,8 +640,8 @@ class Motor {
       if (!partes.length || caixaHaste.isEmpty()) continue;
       // dobradiça: canto de fora, de cima e da frente da haste
       const pivo = new T.Group();
+      pivo.userData.pivo = true;
       pivo.position.set(lado > 0 ? caixaHaste.max.x : caixaHaste.min.x, caixaHaste.max.y - 0.001, caixaHaste.max.z);
-      pivo.rotation.x = -T_RAD * this.anguloHaste;
       if (comprimentoAlvo) {
         const atual = (caixaHaste.max.z - caixaHaste.min.z) * 1000;
         pivo.scale.z = T.MathUtils.clamp(comprimentoAlvo / atual, 0.85, 1.15);
@@ -541,7 +652,9 @@ class Motor {
         pivo.add(n);
       }
       raiz.add(pivo);
-      this.hastes.push(pivo);
+      // atualiza as posições no mundo: sem isso a haste já movida para o pivô
+      // parecia estar do outro lado e era roubada pelo pivô da outra haste
+      raiz.updateMatrixWorld(true);
       (raiz.userData.hastes ??= []).push(pivo);
     }
   }
@@ -585,6 +698,16 @@ class Motor {
         modelo.add(cena);
         modelo.scale.setScalar(escala);
         modelo.userData.hastes = cena.userData.hastes;
+        // dobradiças em cm (tamanho real), relativas ao centro/frente da lente
+        for (const p of (cena.userData.hastes ?? []) as THREE_NS.Object3D[]) {
+          p.userData.dobradica = {
+            x: (p.position.x + cena.position.x) * escala * 100,
+            z: (p.position.z + cena.position.z) * escala * 100,
+          };
+        }
+        modelo.userData.alturaLente = medida
+          ? medida.alturaLente / 10
+          : lente.isEmpty() ? 4 : (lente.max.y - lente.min.y) * escala * 100;
         return modelo;
       })());
     }
@@ -593,6 +716,7 @@ class Motor {
     if (this.atual) this.suporte.remove(this.atual);
     this.suporte.add(obj);
     this.atual = obj;
+    this.aplicar();
   }
 
   rodar() {
@@ -609,6 +733,8 @@ class Motor {
         if (mat) {
           alvo.fromArray(mat.data);
           alvo.decompose(p, q, e);
+          const pontos = r.faceLandmarks?.[0];
+          if (pontos) this.medirRosto(pontos, q);
           if (!this.temPose) {
             this.pos.copy(p); this.rot.copy(q); this.esc.copy(e);
             this.temPose = true;

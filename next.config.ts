@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
       // Linhas antigas viraram coleções (29/11/2026).
       { source: "/colecao/casual", destination: "/colecao", permanent: true },
       { source: "/colecao/esportivo", destination: "/colecao/vanguard", permanent: true },
+      { source: "/provador-teste", destination: "/provador", permanent: false },
       // Nomes antigos dos modelos → nomes novos.
       // Produtos fora da vitrine levam pra coleção (temporário, volta quando reativar).
       ...PRODUCTS.filter((p) => !p.ativo).map((p) => ({ source: `/produto/${p.slug}`, destination: `/colecao/${p.colecao ?? ""}`, permanent: false })),

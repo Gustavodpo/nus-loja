@@ -133,6 +133,11 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
           </button>
         </div>
       )}
+      {MODELOS_3D[p.slug] && (
+        <Link href={`/provador?modelo=${p.slug}`} className="btn btn-ghost-ink block" style={{ marginTop: 10 }}>
+          Provar no rosto pela câmera
+        </Link>
+      )}
       {p.estoque === 1 && <p className="stock-low"><b>Quase acabando</b> · última unidade em estoque</p>}
       <div className="ship">
         <div className="ship-row"><Icon name="truck" /><div><b>Frete grátis pra todo o Brasil</b><span>Receba em até {STORE.prazoEntregaDias} dias, pelos Correios, com código de rastreio.</span></div></div>
