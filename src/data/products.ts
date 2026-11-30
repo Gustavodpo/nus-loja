@@ -37,7 +37,7 @@ export type Product = {
   ordem: number;
 };
 
-const img = (f: string) => `/produtos/v2/${f}.jpg`;
+const img = (f: string) => `/produtos/v3/${f}.jpg`;
 
 export const PRODUCTS: Product[] = [
   // Coleção Solis
