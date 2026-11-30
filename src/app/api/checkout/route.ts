@@ -64,6 +64,14 @@ export async function POST(req: Request) {
 
   const totais = calcularTotais(d.itens, await getProductsCompra());
   if (!totais.itens.length) return NextResponse.json({ erro: "Sacola vazia" }, { status: 400 });
+  const semEstoque = totais.itens.find((i) => i.product.estoque !== undefined && i.qtd > i.product.estoque);
+  if (semEstoque) {
+    const n = semEstoque.product.estoque ?? 0;
+    return NextResponse.json(
+      { erro: n > 0 ? `${nomeCompleto(semEstoque.product)}: só ${n === 1 ? "temos 1 unidade" : `temos ${n} unidades`}. Ajuste a quantidade na sacola.` : `${nomeCompleto(semEstoque.product)} esgotou. Tire da sacola pra continuar.` },
+      { status: 409 },
+    );
+  }
 
   const parcelas = d.metodo === "cartao" ? Math.min(d.parcelas, STORE.parcelasMax) : 1;
   const total = d.metodo === "pix" ? totais.totalPix : totais.totalCartao;

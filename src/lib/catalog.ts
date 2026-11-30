@@ -1,12 +1,16 @@
 import "server-only";
 import { PRODUCTS, type Product } from "@/data/products";
+import { estoqueAtual } from "@/lib/estoque";
 
 /**
  * Lista os produtos ativos. Fonte: o catálogo em src/data/products.ts
  * (nomes, coleções, preços e fotos ficam versionados no código).
  */
 export async function getProducts(): Promise<Product[]> {
-  return PRODUCTS.filter((p) => p.ativo).sort((x, y) => x.ordem - y.ordem);
+  const est = await estoqueAtual();
+  return PRODUCTS.filter((p) => p.ativo)
+    .sort((x, y) => x.ordem - y.ordem)
+    .map((p) => (p.slug in est ? { ...p, estoque: est[p.slug] } : p));
 }
 
 export async function getProduct(slug: string) {
