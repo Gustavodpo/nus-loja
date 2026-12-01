@@ -51,10 +51,19 @@ const ORELHA_Z = -3.5;
 // canônico do MediaPipe tem 63 mm entre pupilas.
 const IRIS_MM = 11.7;
 const DP_CANONICA = 63;
-// No rosto, a luz que ilumina os olhos atravessa a lente e volta por ela:
-// a transmissão vista é perto do quadrado da medida na foto. 1,8 calibrado
-// entre "escuro demais" e "claro demais" nos testes do Gusta.
-const EXP_LENTE = 1.8;
+/**
+ * Cor do filtro da lente (linear) a partir da transmissão medida na foto.
+ * Calibrado em 01/12 com o teste real do Gusta (Solis Gatinho no rosto): no
+ * rosto a lente escurece mais que sobre o fundo branco (a luz que ilumina o
+ * olho também passa pela lente) e o tom fica bem mais neutro que na foto.
+ * Lá, a lente marrom deixou o rosto com ~1/3 do brilho, quase sem puxar a cor.
+ */
+function corDoFiltro([r, g, b]: [number, number, number]): [number, number, number] {
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const alvo = lum ** 1.25;
+  const tom = (c: number) => alvo * (c / lum) ** 0.35;
+  return [tom(r), tom(g), tom(b)];
+}
 // Transmissão de cada lente (linear, R G B), medida na foto oficial do produto
 // sobre fundo branco (public/produtos/v4). Por arquivo GLB.
 const LENTE_FOTO: Record<string, [number, number, number]> = {
@@ -179,6 +188,7 @@ export function Provador() {
             {fase === "carregando" ? "Preparando…" : fase === "erro" ? "Tentar de novo" : "Abrir câmera"}
           </button>
           <p className={s.dica}>Funciona melhor com boa luz, de frente pra câmera, a um braço de distância.</p>
+          <p className={s.dica}>O óculos 3D é uma representação ilustrativa do produto, no tamanho real. O óculos de verdade pode ter pequenas diferenças de cor e acabamento.</p>
         </section>
       )}
 
@@ -245,6 +255,7 @@ function MedidaAtual({ arq, dp }: { arq: string; dp: number }) {
     <p className={s.medida}>
       Tamanho real {m.tamanho} · frente {m.largura} mm · lente {m.alturaLente} mm
       {dp > 0 && <><br />Seu rosto: {dp} mm entre as pupilas (medido pela câmera)</>}
+      <br /><span className={s.aviso3d}>Representação ilustrativa: o óculos real pode ter pequenas diferenças de cor e acabamento.</span>
     </p>
   );
 }
@@ -535,7 +546,7 @@ class Motor {
    * Lente: duas camadas. A primeira MULTIPLICA o rosto pela transmissão medida
    * na foto oficial do modelo (cor por canal). Como no rosto a luz atravessa a
    * lente duas vezes (entra até o olho e volta para a câmera), usamos a
-   * transmissão elevada a EXP_LENTE. A segunda camada soma só o reflexo do ambiente.
+   * transmissão calibrada em corDoFiltro. A segunda camada soma só o reflexo do ambiente.
    */
   private prepararMateriais(raiz: THREE_NS.Object3D, arq: string) {
     const T = this.T;
@@ -558,9 +569,17 @@ class Motor {
           m.roughness = Math.min(m.roughness, 0.15);
           m.envMapIntensity = 1.4;
         } else if (!/metal/i.test(m.name)) {
-          // acabamento acetinado em vez de plástico envernizado
-          m.roughness = Math.max(m.roughness, 0.45);
-          m.envMapIntensity = 0.7;
+          // acetato polido, como no teste real: brilho com reflexos marcados
+          m.roughness = T.MathUtils.clamp(m.roughness, 0.18, 0.3);
+          m.envMapIntensity = 1.0;
+          // acetato translúcido: a luz atravessa a armação e ela não escurece
+          // nas partes viradas para baixo (no teste real o aro de baixo fica claro)
+          // (a transmissão do GLB não enxerga o vídeo e deixava a armação escura)
+          const fisico = m as THREE_NS.MeshPhysicalMaterial;
+          if (fisico.transmission > 0 || /transl/i.test(m.name)) {
+            fisico.transmission = 0;
+            m.emissive.copy(m.color).multiplyScalar(0.6);
+          }
         }
         m.needsUpdate = true;
       }
@@ -571,7 +590,7 @@ class Motor {
       const espelhada = mats.some((m) => /espelhada/i.test(m.name));
       // camada 1: filtro (multiplica o que está atrás)
       const filtro = new T.Mesh(mesh.geometry, new T.MeshBasicMaterial({
-        color: espelhada ? new T.Color(0.01, 0.01, 0.01) : new T.Color(tr[0] ** EXP_LENTE, tr[1] ** EXP_LENTE, tr[2] ** EXP_LENTE),
+        color: espelhada ? new T.Color(0.01, 0.01, 0.01) : new T.Color(...corDoFiltro(tr)),
         transparent: true, depthWrite: false, toneMapped: false,
         // destino × cor da lente (filtro), sem mexer no alfa
         blending: T.CustomBlending, blendEquation: T.AddEquation,
@@ -817,6 +836,7 @@ class Motor {
           alvo.decompose(p, q, e);
           const pontos = r.faceLandmarks?.[0];
           if (pontos) this.medirRosto(pontos, q);
+          if (CALIBRAR && pontos) (window as unknown as { __pontos: unknown }).__pontos = pontos;
           if (!this.temPose) {
             this.pos.copy(p); this.rot.copy(q); this.esc.copy(e);
             this.temPose = true;
