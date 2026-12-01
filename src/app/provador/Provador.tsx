@@ -51,6 +51,24 @@ const ORELHA_Z = -3.5;
 // canônico do MediaPipe tem 63 mm entre pupilas.
 const IRIS_MM = 11.7;
 const DP_CANONICA = 63;
+// No rosto, a luz que ilumina os olhos atravessa a lente e volta por ela:
+// a transmissão vista é perto do quadrado da medida na foto. 1,8 calibrado
+// entre "escuro demais" e "claro demais" nos testes do Gusta.
+const EXP_LENTE = 1.8;
+// Transmissão de cada lente (linear, R G B), medida na foto oficial do produto
+// sobre fundo branco (public/produtos/v4). Por arquivo GLB.
+const LENTE_FOTO: Record<string, [number, number, number]> = {
+  "solis-2": [0.184, 0.125, 0.056], // oval caramelo, lente marrom
+  "solis-3": [0.107, 0.105, 0.105], // oval preto, fumê
+  "solis-1": [0.191, 0.12, 0.054], // gatinho, marrom
+  "solis-4": [0.212, 0.178, 0.15], // borboleta, fumê clara
+  "aurora-3": [0.082, 0.082, 0.08], // hexagonal preto
+  "aurora-2": [0.109, 0.068, 0.017], // hexagonal nude, marrom
+  "aurora-1": [0.117, 0.117, 0.13], // hexagonal azul
+  "aurora-4": [0.105, 0.1, 0.102], // quadrado
+  "aurora-5": [0.047, 0.047, 0.05], // retangular
+  "vanguard-2": [0.089, 0.102, 0.114], // vanguard preto
+};
 const CHAVE = "nus-provador-ajuste-v3";
 const T_RAD = Math.PI / 180;
 // Teste interno: ?giro=40 gira a cabeça detectada (graus) para conferir hastes.
@@ -67,6 +85,7 @@ const LATERAL: [number, number][] = (() => {
   }
   return l;
 })();
+const CALIBRAR = typeof location !== "undefined" && new URLSearchParams(location.search).has("ajustar");
 type Fase = "inicio" | "carregando" | "ativo" | "erro";
 
 export function Provador() {
@@ -87,7 +106,12 @@ export function Provador() {
   useEffect(() => {
     try {
       const salvo = localStorage.getItem(CHAVE);
-      if (salvo) setAjuste({ ...AJUSTE_PADRAO, ...JSON.parse(salvo) });
+      // Cliente: só a altura fica salva (tamanho é sempre o real).
+      // Calibração interna: /provador?ajustar=1 libera todos os ajustes.
+      if (salvo) {
+        const a = JSON.parse(salvo) as Partial<Ajuste>;
+        setAjuste(CALIBRAR ? { ...AJUSTE_PADRAO, ...a } : { ...AJUSTE_PADRAO, altura: a.altura ?? 0 });
+      }
     } catch {}
     // /provador?modelo=aurora-quadrado abre direto no modelo da página do produto
     const pedido = new URLSearchParams(location.search).get("modelo");
@@ -105,8 +129,7 @@ export function Provador() {
   useEffect(() => {
     const m = MODELOS.find((x) => x.id === modelo);
     if (m) motor.current?.trocarModelo(m.arq);
-    document.querySelector(`[data-chip="${modelo}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-  }, [modelo, fase]);
+  }, [modelo]);
 
   const iniciar = useCallback(async () => {
     if (!video.current || !tela.current || !palco.current) return;
@@ -163,7 +186,7 @@ export function Provador() {
 
       {fase === "ativo" && (
         <footer className={s.base}>
-          {painel && (
+          {CALIBRAR && painel && (
             <div className={s.painel}>
               <Controle rotulo="Tamanho" min={0.8} max={1.2} passo={0.01} valor={ajuste.tamanho}
                 mostrar={(v) => `${Math.round(v * 100)}%`}
@@ -190,9 +213,16 @@ export function Provador() {
                 </button>
               ))}
             </div>
-            <button className={s.chip} data-on={painel || undefined} onClick={() => setPainel((p) => !p)}>
-              Ajustar
-            </button>
+            {CALIBRAR ? (
+              <button className={s.chip} data-on={painel || undefined} onClick={() => setPainel((p) => !p)}>
+                Ajustar
+              </button>
+            ) : (
+              <div className={s.altura} role="group" aria-label="Altura do óculos no nariz">
+                <button aria-label="Subir o óculos" onClick={() => setAjuste((a) => ({ ...a, altura: Math.min(1.5, +(a.altura + 0.15).toFixed(2)) }))}>▲</button>
+                <button aria-label="Descer o óculos" onClick={() => setAjuste((a) => ({ ...a, altura: Math.max(-1.5, +(a.altura - 0.15).toFixed(2)) }))}>▼</button>
+              </div>
+            )}
           </div>
           <div className={s.chips}>
             {MODELOS.filter((m) => m.colecao === colecaoAtual).map((m) => (
@@ -282,6 +312,9 @@ class Motor {
   private sombra!: THREE_NS.MeshBasicMaterial;
   private contato!: THREE_NS.Mesh;
   private ajusteAtual: Ajuste = AJUSTE_PADRAO;
+  private fundo!: THREE_NS.Scene;
+  private orto!: THREE_NS.OrthographicCamera;
+  private texVideo!: THREE_NS.VideoTexture;
   private oclusorRosto!: THREE_NS.Mesh;
   private nuca!: THREE_NS.Mesh;
   // tamanho do rosto da pessoa em relação ao rosto canônico (1 = 63 mm entre pupilas)
@@ -337,6 +370,18 @@ class Motor {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = T.SRGBColorSpace;
     this.renderer.toneMapping = T.NeutralToneMapping;
+
+    // O vídeo é desenhado dentro do WebGL (e não só por baixo do canvas) para a
+    // lente poder MULTIPLICAR o rosto, como um filtro de verdade.
+    this.renderer.autoClear = false;
+    this.texVideo = new T.VideoTexture(video);
+    this.texVideo.colorSpace = T.SRGBColorSpace;
+    this.fundo = new T.Scene();
+    this.fundo.add(new T.Mesh(
+      new T.PlaneGeometry(2, 2),
+      new T.MeshBasicMaterial({ map: this.texVideo, toneMapped: false, depthTest: false, depthWrite: false }),
+    ));
+    this.orto = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
     this.cena = new T.Scene();
     this.camera = new T.PerspectiveCamera(63, video.videoWidth / video.videoHeight, 1, 1000);
@@ -402,20 +447,8 @@ class Motor {
     this.cabeca.add(nuca);
     this.nuca = nuca;
 
-    // Só o volume atrás da orelha: a haste aparece por cima da orelha até
-    // o meio dela e a ponta some atrás, como num óculos de verdade.
-    const pecas: [number, number, number, number, number, number][] = [
-      [7.8, 0.5, -10.5, 2.0, 4.0, 4.2], // atrás da orelha (começa em z ≈ -6,3)
-    ];
-    for (const lado of [-1, 1]) {
-      for (const [x, y, z, rx, ry, rz] of pecas) {
-        const peca = new T.Mesh(new T.SphereGeometry(1, 20, 16), matOclusor());
-        peca.scale.set(rx, ry, rz);
-        peca.position.set(lado * x, y, z);
-        peca.renderOrder = -2;
-        this.cabeca.add(peca);
-      }
-    }
+    // Sem orelha invisível: a haste aparece inteira, até a ponta atrás da
+    // orelha (pedido do Gusta). A do lado de lá some quando o rosto vira.
 
     // Sombra de contato leve onde as plaquetas encostam no nariz.
     const grad = document.createElement("canvas");
@@ -496,30 +529,34 @@ class Motor {
     this.cena.environment = novo.texture;
   }
 
-  /** Deixa os materiais do GLB mais próximos de um óculos fotografado. */
-  private prepararMateriais(raiz: THREE_NS.Object3D) {
+  /**
+   * Deixa os materiais do GLB mais próximos de um óculos fotografado.
+   *
+   * Lente: duas camadas. A primeira MULTIPLICA o rosto pela transmissão medida
+   * na foto oficial do modelo (cor por canal). Como no rosto a luz atravessa a
+   * lente duas vezes (entra até o olho e volta para a câmera), usamos a
+   * transmissão elevada a EXP_LENTE. A segunda camada soma só o reflexo do ambiente.
+   */
+  private prepararMateriais(raiz: THREE_NS.Object3D, arq: string) {
+    const T = this.T;
+    const lentes: THREE_NS.Mesh[] = [];
     raiz.traverse((n) => {
       const mesh = n as THREE_NS.Mesh;
       if (!mesh.isMesh) return;
       mesh.renderOrder = 1;
       const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE_NS.MeshStandardMaterial[];
-      const ehLente = /^lente/i.test(mesh.name) || mats.some((m) => /lente|cristal fum/i.test(m.name));
+      const ehLente = /^lente/i.test(mesh.name) || mats.some((m) => /^lente|cristal fum/i.test(m.name));
+      if (ehLente) {
+        lentes.push(mesh);
+        return;
+      }
       for (const m of mats) {
-        if (ehLente) {
-          // Lente fiel ao produto: na foto oficial dá para ver a haste através
-          // da fumê, de leve (~20% de transmissão); a espelhada deixa passar menos.
+        if (/cristal incolor/i.test(m.name)) {
+          // acetato cristal: transparente, mas com volume visível como na foto
           m.transparent = true;
-          m.depthWrite = false;
-          if (/espelhada/i.test(m.name)) {
-            m.opacity = 0.88;
-            m.envMapIntensity = 2.2; // espelho: reflete o ambiente com força, como na foto
-          } else {
-            // mantém o tom da lente (fumê, castanha) e só limita a opacidade
-            const lum = 0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b;
-            if (lum > 0.08) m.color.multiplyScalar(0.08 / lum);
-            m.opacity = 0.8;
-          }
-          mesh.renderOrder = 2;
+          m.opacity = Math.max(m.opacity, 0.45);
+          m.roughness = Math.min(m.roughness, 0.15);
+          m.envMapIntensity = 1.4;
         } else if (!/metal/i.test(m.name)) {
           // acabamento acetinado em vez de plástico envernizado
           m.roughness = Math.max(m.roughness, 0.45);
@@ -528,6 +565,39 @@ class Motor {
         m.needsUpdate = true;
       }
     });
+    const tr = LENTE_FOTO[arq] ?? [0.09, 0.09, 0.09];
+    for (const mesh of lentes) {
+      const mats = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE_NS.MeshStandardMaterial[];
+      const espelhada = mats.some((m) => /espelhada/i.test(m.name));
+      // camada 1: filtro (multiplica o que está atrás)
+      const filtro = new T.Mesh(mesh.geometry, new T.MeshBasicMaterial({
+        color: espelhada ? new T.Color(0.01, 0.01, 0.01) : new T.Color(tr[0] ** EXP_LENTE, tr[1] ** EXP_LENTE, tr[2] ** EXP_LENTE),
+        transparent: true, depthWrite: false, toneMapped: false,
+        // destino × cor da lente (filtro), sem mexer no alfa
+        blending: T.CustomBlending, blendEquation: T.AddEquation,
+        blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor,
+        blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor,
+      }));
+      filtro.renderOrder = 2;
+      mesh.add(filtro);
+      // camada 2: reflexo (soma); a espelhada reflete forte, com a cor dela
+      for (const m of mats) {
+        if (!espelhada) {
+          m.color.setRGB(0, 0, 0);
+          m.metalness = 0;
+          m.roughness = Math.min(m.roughness, 0.08);
+          m.envMapIntensity = 0.9;
+        } else {
+          m.envMapIntensity = 2.2;
+        }
+        m.transparent = true;
+        m.opacity = 1;
+        m.blending = T.AdditiveBlending;
+        m.depthWrite = false;
+        m.needsUpdate = true;
+      }
+      mesh.renderOrder = 3;
+    }
   }
 
   /** Vídeo e canvas cobrem a tela inteira com o mesmo recorte (object-fit: cover). */
@@ -686,7 +756,7 @@ class Motor {
         const gltf = await new GLTFLoader().loadAsync(url);
         const cena = gltf.scene;
         const medida = MEDIDAS[arq];
-        this.prepararMateriais(cena);
+        this.prepararMateriais(cena, arq);
         // escala pela largura real da frente (antes de mexer nas hastes)
         const frente = new T.Box3();
         cena.traverse((n) => {
@@ -701,7 +771,7 @@ class Motor {
         const lente = new T.Box3();
         cena.traverse((n) => {
           const mesh = n as THREE_NS.Mesh;
-          if (mesh.isMesh && mesh.renderOrder === 2) lente.expandByObject(mesh);
+          if (mesh.isMesh && mesh.renderOrder === 3) lente.expandByObject(mesh);
         });
         const c = lente.isEmpty() ? new T.Vector3() : lente.getCenter(new T.Vector3());
         const zFrente = lente.isEmpty() ? 0.052 : lente.max.z;
@@ -775,6 +845,8 @@ class Motor {
         this.medirLuz();
       }
       this.esconderHasteDoFundo();
+      this.renderer.clear();
+      this.renderer.render(this.fundo, this.orto);
       this.renderer.render(this.cena, this.camera);
     };
     quadro();
