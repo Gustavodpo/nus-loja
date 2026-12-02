@@ -603,8 +603,8 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 
 
 /* estoque */
-.card .chip-hot,.card .chip-last{background:var(--sun);color:#121212;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.card .chip-hot,.card .chip-last{background:var(--sun);color:#121212;font-weight:500}
 .card .chip-last,.stock-low b.last{background:#D7261E;color:#fff}
 .stock-low{margin:-4px 0 0;font-size:13.5px;color:var(--ink)}
-.stock-low b{display:inline-block;text-transform:uppercase;letter-spacing:.02em;background:var(--sun);color:#121212;border-radius:99px;padding:2px 9px;font-size:12px;margin-right:4px}
+.stock-low b{display:inline-block;font-weight:500;background:var(--sun);color:#121212;border-radius:99px;padding:2px 9px;font-size:12px;margin-right:4px}
 .btn-ghost-ink{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
