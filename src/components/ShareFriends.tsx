@@ -7,7 +7,7 @@ import { Icon } from "./icons";
 export function ShareFriends({ url, label = "Indicar 5 amigos" }: { url: string; label?: string }) {
   const [copiado, setCopiado] = useState(false);
   const [podeCompartilhar, setPodeCompartilhar] = useState(false);
-  const texto = `Oi, irmão! Vem conhecer esse projeto comigo: a NUS. NUS de Jesus, que se entregou por inteiro por nós, e SUN, o sol, fonte de vida e luz. Parte dos lucros vai pra caridade. Seja luz. Seja entrega. Seja NUS!
+  const texto = `Oi, irmão! Vem conhecer esse projeto comigo: a NUS. NUS de Jesus, que se entregou por inteiro por nós.. e agora é nossa hora. parte dos lucros dessa iniciativa vai pra caridade
 
 ${url}`;
 
