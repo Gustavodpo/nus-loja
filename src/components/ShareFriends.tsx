@@ -1,17 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 
-/** "A corrente": indicar 5 amigos pelo WhatsApp ou copiar o link. */
-export function ShareFriends({ url }: { url: string }) {
+/** "A corrente": indicar amigos pelo WhatsApp, compartilhar (celular) ou copiar o link. */
+export function ShareFriends({ url, label = "Indicar 5 amigos" }: { url: string; label?: string }) {
   const [copiado, setCopiado] = useState(false);
-  const texto = `Conheci a NUS ☀ Um projeto que nasceu da entrega: NUS de Jesus, que se entregou por nós, e SUN, o sol, fonte de vida e luz. Parte dos lucros vai pra caridade. Dá uma olhada: ${url}`;
+  const [podeCompartilhar, setPodeCompartilhar] = useState(false);
+  const texto = `Conheci a NUS ☀ Um projeto que nasceu da entrega: NUS de Jesus, que se entregou por nós, e SUN, o sol, fonte de vida e luz. Parte dos lucros vai pra caridade. Seja luz. Seja entrega. Seja NUS! ${url}`;
+
+  useEffect(() => {
+    setPodeCompartilhar(typeof navigator !== "undefined" && typeof navigator.share === "function");
+  }, []);
+
   return (
     <div className="hero-ctas">
       <a className="btn btn-sun" href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener">
-        Indicar 5 amigos <Icon name="arrow" />
+        {label} <Icon name="arrow" />
       </a>
+      {podeCompartilhar && (
+        <button
+          className="btn btn-line"
+          style={{ borderColor: "currentColor" }}
+          onClick={async () => {
+            try {
+              await navigator.share({ title: "NUS", text: texto });
+            } catch {
+              /* cancelado */
+            }
+          }}
+        >
+          Compartilhar
+        </button>
+      )}
       <button
         className="btn btn-line"
         style={{ borderColor: "currentColor" }}
