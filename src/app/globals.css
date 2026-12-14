@@ -622,3 +622,57 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 
 /* Etiqueta de lançamento (chegouEm em products.ts) */
 .chip.chip-new{background:var(--ink);color:var(--sun);font-weight:500}
+
+/* ===== Home: abertura de campanha (hc) — conteúdo em src/config/campanha.ts ===== */
+/* Celular: arte em cima, texto embaixo sobre a cor do tema. Desktop: arte inteira com véu à esquerda. */
+.hc{position:relative;overflow:hidden;background:var(--ink);color:var(--paper);display:grid;transition:background .8s ease}
+.hc.t-claro{background:var(--sand)}
+.hc-slides{position:relative;aspect-ratio:1/1;pointer-events:none}
+.hc-slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease}
+.hc-slide.on{opacity:1}
+.hc-slide picture{display:contents}
+.hc-slide img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform:scale(1.04);transition:transform 7s linear}
+.hc-slide.on img{transform:none}
+.hc-veil{position:absolute;inset:auto 0 0 0;height:22%;transition:background .8s ease;background:linear-gradient(180deg,transparent,var(--ink))}
+.hc.t-claro .hc-veil{background:linear-gradient(180deg,transparent,var(--sand))}
+.hc-copy{position:relative;z-index:1;width:100%;display:grid;gap:16px;justify-items:start;padding-block:8px 32px;transition:color .6s}
+.hc-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--sun);transition:color .6s}
+.hc-dot{width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 0 rgba(252,212,8,.6);animation:hcpulse 2s infinite}
+@keyframes hcpulse{70%{box-shadow:0 0 0 10px rgba(252,212,8,0)}100%{box-shadow:0 0 0 0 rgba(252,212,8,0)}}
+.hc-copy h1{font-size:clamp(50px,14vw,132px);margin:0;color:var(--paper);transition:color .6s}
+.hc-copy h1 .serif{color:var(--sun);transition:color .6s}
+.hc-frase{margin:0;font-size:17px;color:#D9D2C4;animation:h3dTag .5s ease}
+.hc-frase b{font-family:var(--f-display);font-weight:700;color:var(--paper);margin-right:4px}
+.hc-ghost{border:1.5px solid rgba(247,243,236,.45);color:var(--paper)}
+.hc-ghost:hover{background:var(--paper);color:var(--ink)}
+.hc-tabs{display:flex;gap:18px;margin-top:6px}
+.hc-tabs button{display:grid;gap:8px;min-width:72px;text-align:left;font:600 13px/1 var(--f-ui);color:rgba(247,243,236,.6);transition:color .3s}
+.hc-tabs button.on,.hc-tabs button:hover{color:var(--paper)}
+.hc-tabs i{display:block;height:2px;border-radius:2px;background:rgba(247,243,236,.25);position:relative;overflow:hidden}
+.hc-tabs i::after{content:"";position:absolute;inset:0;background:var(--sun);transform:scaleX(0);transform-origin:left}
+.hc-tabs button.on i::after{animation:hcbar var(--hc-t,6s) linear forwards}
+.hc.paused .hc-tabs button.on i::after{animation:none;transform:none}
+@keyframes hcbar{to{transform:scaleX(1)}}
+/* Tema claro: texto preto sobre véu bege */
+.hc.t-claro .hc-copy h1,.hc.t-claro .hc-frase b{color:var(--ink)}
+.hc.t-claro .hc-copy h1 .serif{color:var(--ink)}
+.hc.t-claro .hc-copy .eyebrow{color:var(--ink)}
+.hc.t-claro .hc-frase{color:#3E3A33}
+.hc.t-claro .hc-ghost{border-color:var(--ink);color:var(--ink)}
+.hc.t-claro .hc-ghost:hover{background:var(--ink);color:var(--paper)}
+.hc.t-claro .hc-tabs button{color:rgba(18,18,18,.55)}
+.hc.t-claro .hc-tabs button.on,.hc.t-claro .hc-tabs button:hover{color:var(--ink)}
+.hc.t-claro .hc-tabs i{background:rgba(18,18,18,.18)}
+.hc.t-claro .hc-tabs i::after{background:var(--ink)}
+@media (min-width:761px){
+  .hc{aspect-ratio:2/1;max-height:calc(100svh - 96px);min-height:520px}
+  .hc-slides{position:absolute;inset:0;aspect-ratio:auto}
+  .hc-slide img{object-position:70% 50%}
+  .hc-veil{inset:0;height:auto;background:linear-gradient(90deg,rgba(18,18,18,.9) 0%,rgba(18,18,18,.65) 28%,transparent 50%)}
+  .hc.t-claro .hc-veil{background:linear-gradient(90deg,rgba(241,235,224,.96) 0%,rgba(241,235,224,.75) 26%,transparent 48%)}
+  .hc-copy{align-self:center;padding-block:48px;gap:20px}
+  .hc-copy > *{max-width:min(46vw,640px)}
+  .hc-copy h1{font-size:clamp(56px,6.6vw,120px)}
+  .hc-frase{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.hc-slide,.hc-slide img,.hc-frase{transition:none;animation:none}.hc-slide img{transform:none}.hc-dot{animation:none}}

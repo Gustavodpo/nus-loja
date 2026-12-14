@@ -17,6 +17,16 @@ export async function getProducts(): Promise<Product[]> {
     .map((p) => ({ ...p, novidade: ehNovidade(p), ...(p.slug in est ? { estoque: est[p.slug] } : {}) }));
 }
 
+/**
+ * Modelos da última leva (os com a data de chegouEm mais recente).
+ * Usado na página /novidades e no botão da campanha; continua funcionando
+ * depois que a etiqueta "Acabou de chegar" sai, até subir a próxima leva.
+ */
+export function ultimaLeva<T extends Pick<Product, "chegouEm">>(items: T[]): T[] {
+  const ultima = items.reduce((m, p) => (p.chegouEm && p.chegouEm > m ? p.chegouEm : m), "");
+  return ultima ? items.filter((p) => p.chegouEm === ultima) : [];
+}
+
 export async function getProduct(slug: string) {
   return (await getProducts()).find((p) => p.slug === slug) ?? null;
 }

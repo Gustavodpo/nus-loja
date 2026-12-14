@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Hero3D, type HeroItem } from "@/components/Hero3D";
+import { HeroCampanha } from "@/components/HeroCampanha";
+import { CAMPANHA } from "@/config/campanha";
 import { Icon, Sun } from "@/components/icons";
 import { Rail } from "@/components/Rail";
 import { COLECOES, STORE, type Colecao } from "@/config/store";
-import { getProducts } from "@/lib/catalog";
+import { getProducts, ultimaLeva } from "@/lib/catalog";
 import { brl } from "@/lib/format";
 import { toView } from "@/lib/pricing";
 
@@ -35,7 +37,8 @@ export default async function Home() {
 
   return (
     <>
-      <Hero3D items={hero} />
+      {/* Abertura: campanha ligada em src/config/campanha.ts; desligada, volta o 3D. */}
+      {CAMPANHA.ativa ? <HeroCampanha c={CAMPANHA} novos={ultimaLeva(all).length} /> : <Hero3D items={hero} />}
 
       <section className="hist" id="historia">
         <div className="wrap hist-grid">
