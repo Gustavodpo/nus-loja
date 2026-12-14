@@ -37,6 +37,7 @@ export type Order = {
   subtotal: number;
   desconto: number;
   total: number;
+  cupom: string | null;
   nome: string;
   email: string;
   telefone: string;

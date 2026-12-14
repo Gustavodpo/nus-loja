@@ -27,6 +27,10 @@ export function Checkout() {
   const [cepMsg, setCepMsg] = useState<React.ReactNode>("Frete grátis pra qualquer CEP do Brasil.");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [cupomTxt, setCupomTxt] = useState("");
+  const [cupom, setCupom] = useState<{ codigo: string; pct: number } | null>(null);
+  const [cupomMsg, setCupomMsg] = useState<string | null>(null);
+  const [cupomCarregando, setCupomCarregando] = useState(false);
 
   const set = (k: string, mask?: (v: string) => string) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setF((s) => ({ ...s, [k]: mask ? mask(e.target.value) : e.target.value }));
@@ -53,7 +57,28 @@ export function Checkout() {
   };
 
   const totalPix = valorPix(subtotal);
-  const total = metodo === "pix" ? totalPix : subtotal;
+  const base = metodo === "pix" ? totalPix : subtotal;
+  const total = cupom ? Math.round(base * (1 - cupom.pct / 100) * 100) / 100 : base;
+
+  const aplicarCupom = async () => {
+    const codigo = cupomTxt.trim();
+    if (!codigo) return;
+    setCupomCarregando(true);
+    setCupomMsg(null);
+    try {
+      const r = await fetch("/api/cupom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codigo, cpf: f.cpf ?? "" }),
+      });
+      const j = await r.json();
+      if (!r.ok) { setCupom(null); setCupomMsg(j.erro ?? "Cupom inválido"); }
+      else { setCupom({ codigo: j.codigo, pct: j.pct }); setCupomTxt(j.codigo); }
+    } catch {
+      setCupomMsg("Sem conexão. Tente de novo.");
+    }
+    setCupomCarregando(false);
+  };
 
   if (!itens.length) {
     return (
@@ -104,11 +129,13 @@ export function Checkout() {
           endereco: { cep: f.cep ?? "", rua: f.rua ?? "", numero: f.num ?? "", complemento: f.comp, bairro: f.bairro ?? "", cidade: f.cidade ?? "", uf: f.uf ?? "" },
           metodo,
           parcelas,
+          cupom: cupom?.codigo,
           cartao: metodo === "cartao" ? { nomeImpresso: f.ccn ?? "", numero: f.cc ?? "", validade: mm && aa ? `${mm}/${aa}` : "", cvv: f.cvv ?? "" } : undefined,
         }),
       });
       const j = await res.json();
       if (!res.ok) {
+        if (j.cupomInvalido) { setCupom(null); setCupomMsg(j.erro); }
         setErro(j.erro ?? "Não foi possível finalizar.");
         setEnviando(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -188,7 +215,7 @@ export function Checkout() {
                 <div className="field">
                   <select id="parc" value={parcelas} onChange={(e) => setParcelas(+e.target.value)}>
                     {Array.from({ length: STORE.parcelasMax }, (_, k) => k + 1).map((n) => (
-                      <option key={n} value={n}>{n}x de {brl(subtotal / n)} sem juros</option>
+                      <option key={n} value={n}>{n}x de {brl(total / n)} sem juros</option>
                     ))}
                   </select>
                   <label htmlFor="parc">Parcelas</label>
@@ -215,10 +242,35 @@ export function Checkout() {
             </div>
           ))}
         </div>
+        <div className="cupom">
+          {cupom ? (
+            <div className="cupom-ok">
+              <span><b>{cupom.codigo}</b> aplicado · {cupom.pct.toLocaleString("pt-BR")}% off</span>
+              <button type="button" onClick={() => { setCupom(null); setCupomTxt(""); }}>Remover</button>
+            </div>
+          ) : (
+            <div className="cupom-row">
+              <input
+                aria-label="Cupom de desconto"
+                placeholder="Cupom de desconto"
+                value={cupomTxt}
+                onChange={(e) => { setCupomTxt(e.target.value.toUpperCase()); setCupomMsg(null); }}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); aplicarCupom(); } }}
+              />
+              <button type="button" className="btn btn-ink" onClick={aplicarCupom} disabled={cupomCarregando || !cupomTxt.trim()}>
+                {cupomCarregando ? "…" : "Aplicar"}
+              </button>
+            </div>
+          )}
+          {cupomMsg && <small className="cupom-err">{cupomMsg}</small>}
+        </div>
         <div className="sum-row"><span>Subtotal</span><span className="price">{brl(subtotal)}</span></div>
         <div className="sum-row"><span>Frete</span><span className="ok">Grátis</span></div>
         {metodo === "pix" && totalPix < subtotal && (
           <div className="sum-row"><span>Desconto Pix ({STORE.descontoPixPct}%)</span><span className="ok">−{brl(subtotal - totalPix)}</span></div>
+        )}
+        {cupom && (
+          <div className="sum-row"><span>Cupom {cupom.codigo} ({cupom.pct.toLocaleString("pt-BR")}%)</span><span className="ok">−{brl(base - total)}</span></div>
         )}
         <div className="sum-row total"><span>Total</span><span className="price">{brl(total)}</span></div>
         <div className="ship" style={{ background: "var(--sand)" }}>
