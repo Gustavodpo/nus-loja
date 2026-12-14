@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { CAMPANHA } from "@/config/campanha";
 import { FORMATOS } from "@/data/products";
 import type { ColecaoOuTodos } from "@/lib/collection";
 import type { ProductView } from "@/lib/pricing";
 import { ProductCard } from "./ProductCard";
 
 type L = ColecaoOuTodos | "novidades";
-const TITULO: Record<L, string> = { novidades: "Novidades", todos: "Todos", solis: "Solis", aurora: "Aurora", vanguard: "Vanguard" };
+const TITULO: Record<L, string> = { novidades: CAMPANHA.nome, todos: "Todos", solis: "Solis", aurora: "Aurora", vanguard: "Vanguard" };
 const HREF: Record<L, string> = { novidades: "/novidades", todos: "/colecao", solis: "/colecao/solis", aurora: "/colecao/aurora", vanguard: "/colecao/vanguard" };
 
 export function Collection({ linha, items, lead }: { linha: L; items: ProductView[]; lead: string }) {
@@ -24,8 +25,8 @@ export function Collection({ linha, items, lead }: { linha: L; items: ProductVie
   return (
     <>
       <section className="col-hero wrap">
-        <div className="eyebrow">{linha === "todos" ? "Coleção 2026" : linha === "novidades" ? "Acabou de chegar" : "Coleção"}</div>
-        <h1 className="display">{linha === "novidades" ? "Nova coleção" : TITULO[linha]}<sup>{list.length}</sup></h1>
+        <div className="eyebrow">{linha === "todos" ? "Coleção 2026" : linha === "novidades" ? "Nova coleção · Acabou de chegar" : "Coleção"}</div>
+        <h1 className="display">{linha === "novidades" ? `Coleção ${CAMPANHA.nome}` : TITULO[linha]}<sup>{list.length}</sup></h1>
         <p>{lead}</p>
       </section>
       <div className="filters">

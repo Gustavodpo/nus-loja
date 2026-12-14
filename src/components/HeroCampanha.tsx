@@ -28,7 +28,7 @@ export function HeroCampanha({ c, novos }: { c: Campanha; novos: number }) {
     <section
       className={`hc t-${s.tema}${pausa ? " paused" : ""}`}
       aria-roledescription="carrossel"
-      aria-label="Nova coleção"
+      aria-label={`${c.titulo} ${c.destaque}`}
       onMouseEnter={() => setPausa(true)}
       onMouseLeave={() => setPausa(false)}
       style={{ ["--hc-t" as string]: `${c.intervalo}s` }}
