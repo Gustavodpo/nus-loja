@@ -23,6 +23,7 @@ export function Footer() {
               <li><Link href="/colecao/solis">Coleção Solis</Link></li>
               <li><Link href="/colecao/aurora">Coleção Aurora</Link></li>
               <li><Link href="/colecao/vanguard">Coleção Vanguard</Link></li>
+              <li><Link href="/colecao/noir">Coleção Noir</Link></li>
               {STORE.instagram && <li><a href={`https://instagram.com/${STORE.instagram}`} target="_blank" rel="noopener">Instagram @{STORE.instagram}</a></li>}
             </ul>
           </div>
