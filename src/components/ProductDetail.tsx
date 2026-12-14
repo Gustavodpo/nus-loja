@@ -84,6 +84,7 @@ export function BuyBox({ p, familia }: { p: ProductView; familia: ProductView[] 
       <div className="buy-top">
         <span className={`chip ${p.linha === "esportivo" ? "dark" : ""}`}>{p.colecao ? `Coleção ${COLECOES[p.colecao].nome}` : p.linha === "casual" ? "Linha casual" : "Linha esportiva"}</span>
         <span className="chip">{p.formato}</span>
+        {p.novidade && <span className="chip chip-new">Acabou de chegar</span>}
       </div>
       <h1 className="display">
         {p.nome}

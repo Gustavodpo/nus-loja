@@ -209,7 +209,8 @@ img{display:block;max-width:100%}
 .card:hover .card-img img{transform:scale(1.06)}
 .card:hover .card-img img.alt{opacity:1}
 .card:hover .card-img img.has-alt:not(.alt){opacity:0}
-.card-img .chip{position:absolute;left:10px;top:10px;height:24px;font-size:11px;padding:0 9px}
+.card-img .chips{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.card-img .chip{height:24px;font-size:11px;padding:0 9px}
 .quick{position:absolute;right:10px;top:calc(100cqw - 50px);width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:transform .35s var(--ease),background .25s,color .25s}
 .quick svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 .quick:hover{background:var(--sun);color:var(--ink);transform:scale(1.08)}
@@ -618,3 +619,6 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 .stock-low{margin:-4px 0 0;font-size:13.5px;color:var(--ink)}
 .stock-low b{display:inline-block;font-weight:500;background:var(--sun);color:#121212;border-radius:99px;padding:2px 9px;font-size:12px;margin-right:4px}
 .btn-ghost-ink{border:1.5px solid var(--ink);color:var(--ink);background:transparent}
+
+/* Etiqueta de lançamento (chegouEm em products.ts) */
+.chip.chip-new{background:var(--ink);color:var(--sun);font-weight:500}

@@ -15,7 +15,10 @@ export function ProductCard({ p, priority }: { p: ProductView; priority?: boolea
       <Link href={`/produto/${p.slug}`} className="card-img" aria-label={p.nomeCompleto}>
         <Image src={p.imagem} alt={`Óculos ${p.nomeCompleto}`} fill sizes="(min-width:1200px) 25vw, (min-width:760px) 33vw, 50vw" className={p.imagemAlt ? "has-alt" : ""} priority={priority} />
         {p.imagemAlt && <Image className="alt" src={p.imagemAlt} alt="" fill sizes="(min-width:1200px) 25vw, 33vw" />}
-        {esgotado ? <span className="chip dark">Volta em breve</span> : p.estoque === 1 ? <span className="chip chip-last">Última unidade</span> : p.estoque !== undefined ? <span className="chip chip-hot">Últimas unidades</span> : null}
+        <span className="chips">
+          {p.novidade && !esgotado && <span className="chip chip-new">Acabou de chegar</span>}
+          {esgotado ? <span className="chip dark">Volta em breve</span> : p.estoque === 1 ? <span className="chip chip-last">Última unidade</span> : p.estoque !== undefined ? <span className="chip chip-hot">Últimas unidades</span> : null}
+        </span>
       </Link>
       {!esgotado && <button className="quick" aria-label={`Adicionar ${p.nomeCompleto} à sacola`} onClick={() => add(p.slug)}>
         <Icon name="plus" />
