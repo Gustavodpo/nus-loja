@@ -29,6 +29,8 @@ export type SlideCampanha = {
 
 export type Campanha = {
   ativa: boolean;
+  /** Nome da coleção nova (título da página /novidades e do filtro). */
+  nome: string;
   /** Linha pequena acima do título. "{n}" vira o número de modelos novos. */
   eyebrow: string;
   /** Título grande; a parte em `destaque` sai em itálico amarelo. */
@@ -43,10 +45,11 @@ export type Campanha = {
 
 export const CAMPANHA: Campanha = {
   ativa: true,
-  eyebrow: "Acabou de chegar · {n} modelos",
-  titulo: "Nova",
-  destaque: "coleção",
-  cta: { texto: "Ver os {n} novos", href: "/novidades" },
+  nome: "SUN",
+  eyebrow: "Nova coleção · {n} modelos",
+  titulo: "Coleção",
+  destaque: "SUN",
+  cta: { texto: "Ver a coleção SUN", href: "/novidades" },
   intervalo: 6,
   slides: [
     {
@@ -56,16 +59,16 @@ export const CAMPANHA: Campanha = {
       rotulo: "Solis",
       frase: "Leve como um dia de praia.",
       tema: "claro",
-      link: { texto: "Coleção Solis", href: "/colecao/solis" },
+      link: { texto: "Linha Solis", href: "/colecao/solis" },
     },
     {
       desktop: "/campanha/nova-colecao/nus-aurora-noir-desktop.webp",
       mobile: "/campanha/nova-colecao/nus-aurora-noir-mobile.webp",
-      alt: "Óculos NUS quadrado preto sobre pedra escura",
-      rotulo: "Aurora",
-      frase: "Clássico que vale o dia todo.",
+      alt: "Óculos NUS Noir quadrado preto sobre pedra escura",
+      rotulo: "Noir",
+      frase: "Os diferentes. Fogem do comum.",
       tema: "escuro",
-      link: { texto: "Coleção Aurora", href: "/colecao/aurora" },
+      link: { texto: "Linha Noir", href: "/colecao/noir" },
     },
     {
       desktop: "/campanha/nova-colecao/nus-vanguard-pista-desktop.webp",
@@ -74,7 +77,7 @@ export const CAMPANHA: Campanha = {
       rotulo: "Vanguard",
       frase: "Feito pra correr no sol.",
       tema: "escuro",
-      link: { texto: "Coleção Vanguard", href: "/colecao/vanguard" },
+      link: { texto: "Linha Vanguard", href: "/colecao/vanguard" },
     },
   ],
 };
