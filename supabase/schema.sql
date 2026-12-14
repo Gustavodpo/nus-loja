@@ -74,3 +74,15 @@ create index if not exists order_items_order_idx on public.order_items (order_id
 alter table public.products    enable row level security;
 alter table public.orders      enable row level security;
 alter table public.order_items enable row level security;
+
+-- Cupons de desconto (criados pelo /admin/cupons) ------------------------
+create table if not exists public.coupons (
+  codigo          text primary key check (codigo = upper(codigo) and codigo ~ '^[A-Z0-9_-]{3,30}$'),
+  pct             numeric(5,2) not null check (pct > 0 and pct <= 90),
+  ativo           boolean not null default true,
+  primeira_compra boolean not null default false,   -- só CPF sem pedido pago
+  created_at      timestamptz not null default now()
+);
+alter table public.coupons enable row level security;
+alter table public.orders add column if not exists cupom text;
+create index if not exists orders_cpf_idx on public.orders (cpf);

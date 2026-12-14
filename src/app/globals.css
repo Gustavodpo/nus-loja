@@ -436,6 +436,15 @@ img{display:block;max-width:100%}
 .coupon .field{flex:1}
 .coupon .field input{height:48px;padding-top:6px}
 .coupon .btn{height:48px}
+.cupom{display:grid;gap:6px;padding:4px 0 6px}
+.cupom-row{display:flex;gap:8px}
+.cupom-row input{flex:1;min-width:0;height:46px;border-radius:99px;border:1.5px solid var(--line-strong);background:var(--paper);padding:0 18px;font:inherit;font-size:14px;letter-spacing:.04em;color:var(--ink)}
+.cupom-row input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(252,212,8,.45)}
+.cupom-row input::placeholder{color:#B3AB9D;letter-spacing:0}
+.cupom-row .btn{height:46px;padding:0 20px;font-size:14px}
+.cupom-ok{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;background:rgba(252,212,8,.28);border-radius:14px;padding:10px 14px}
+.cupom-ok button{font-size:13px;text-decoration:underline;color:var(--muted)}
+.cupom-err{color:#B3261E;font-size:13px;padding-left:6px}
 
 /* ============ PEDIDO ============ */
 .done{padding-block:40px 100px;display:grid;gap:36px}
@@ -476,6 +485,7 @@ img{display:block;max-width:100%}
 .adm th{font:500 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .adm-scroll{overflow-x:auto}
 .adm input,.adm select{height:38px;border-radius:10px;border:1.5px solid var(--line-strong);background:#fff;padding:0 10px;font:inherit;font-size:14px}
+.adm input[type=checkbox]{height:auto;width:auto}
 .adm .btn{height:38px;padding:0 14px;font-size:13px}
 .legal{padding-block:28px 96px;max-width:760px}
 .legal h1{font-size:clamp(44px,7vw,96px);margin:10px 0 24px}

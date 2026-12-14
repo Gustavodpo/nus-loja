@@ -24,7 +24,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <header className="ck-head">
         <div className="wrap">
           <Link href="/"><Logo /></Link>
-          <span className="secure">{email} · <Sair /></span>
+          <span className="secure"><Link href="/admin/cupons" style={{ fontWeight: 600 }}>Cupons</Link> · {email} · <Sair /></span>
         </div>
       </header>
       <main className="wrap adm">
@@ -54,7 +54,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                   <td>{o.nome}<br /><small style={{ color: "var(--muted)" }}>{o.email}<br />{o.telefone} · CPF {o.cpf}</small></td>
                   <td><small>{o.endereco.rua}, {o.endereco.numero}{o.endereco.complemento ? ` (${o.endereco.complemento})` : ""}<br />{o.endereco.bairro} · {o.endereco.cidade}/{o.endereco.uf}<br />CEP {o.endereco.cep}</small></td>
                   <td><small>{o.itens.map((i) => <div key={i.slug}>{i.qtd}× {i.nome}</div>)}</small></td>
-                  <td className="price">{brl(Number(o.total))}<br /><small style={{ color: "var(--muted)" }}>{o.metodo === "pix" ? "Pix" : `Cartão ${o.parcelas}x`}</small></td>
+                  <td className="price">{brl(Number(o.total))}<br /><small style={{ color: "var(--muted)" }}>{o.metodo === "pix" ? "Pix" : `Cartão ${o.parcelas}x`}{o.cupom ? <><br />Cupom {o.cupom} (−{brl(Number(o.desconto))})</> : null}</small></td>
                   <td>
                     <span className={`status-pill ${o.status}`}>{STATUS_LABEL[o.status]}</span>
                     <form action={atualizarPedido} style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>

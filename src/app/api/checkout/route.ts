@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { STORE } from "@/config/store";
 import { getProductsCompra } from "@/lib/catalog";
+import { aplicarPct, validarCupom } from "@/lib/cupons";
 import { onlyDigits } from "@/lib/format";
 import { codigoPedido, createOrder, marcarPago, updateOrder } from "@/lib/orders";
 import { payments } from "@/lib/payments";
@@ -42,6 +43,7 @@ const schema = z.object({
   }),
   metodo: z.enum(["pix", "cartao"]),
   parcelas: z.number().int().min(1).max(12).default(1),
+  cupom: z.string().trim().max(40).optional(),
   cartao: z
     .object({
       nomeImpresso: z.string().trim().min(3),
@@ -74,7 +76,16 @@ export async function POST(req: Request) {
   }
 
   const parcelas = d.metodo === "cartao" ? Math.min(d.parcelas, STORE.parcelasMax) : 1;
-  const total = d.metodo === "pix" ? totais.totalPix : totais.totalCartao;
+  const base = d.metodo === "pix" ? totais.totalPix : totais.totalCartao;
+
+  // Cupom: sempre revalidado aqui (o valor que vem do navegador não vale nada).
+  let cupom: { codigo: string; pct: number } | null = null;
+  if (d.cupom) {
+    const r = await validarCupom(d.cupom, d.cliente.cpf);
+    if (!r.ok) return NextResponse.json({ erro: `Cupom ${d.cupom.toUpperCase()}: ${r.erro}`, cupomInvalido: true }, { status: 400 });
+    cupom = { codigo: r.codigo, pct: r.pct };
+  }
+  const total = cupom ? aplicarPct(base, cupom.pct) : base;
 
   const order = await createOrder({
     metodo: d.metodo,
@@ -82,6 +93,7 @@ export async function POST(req: Request) {
     subtotal: totais.subtotal,
     desconto: Math.round((totais.subtotal - total) * 100) / 100,
     total,
+    cupom: cupom?.codigo ?? null,
     nome: d.cliente.nome,
     email: d.cliente.email,
     telefone: d.cliente.telefone,
