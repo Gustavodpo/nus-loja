@@ -6,30 +6,28 @@ import { HeroCampanha } from "@/components/HeroCampanha";
 import { CAMPANHA } from "@/config/campanha";
 import { Icon, Sun } from "@/components/icons";
 import { Rail } from "@/components/Rail";
+import { Vitrine } from "@/components/Vitrine";
 import { COLECOES, STORE, type Colecao } from "@/config/store";
+import { FORMATOS } from "@/data/products";
 import { getProducts, ultimaLeva } from "@/lib/catalog";
-import { brl } from "@/lib/format";
 import { toView } from "@/lib/pricing";
 
 /** Modelo de destaque (3D) de cada coleção na abertura. */
 const DESTAQUE: Record<Colecao, string> = { solis: "solis-oval-caramelo", aurora: "aurora-hexagonal-azul", vanguard: "vanguard-preto", noir: "noir-quadrado-preto" };
-/** Foto do card de cada coleção. */
-const CAPA: Record<Colecao, string> = { solis: "/produtos/v4/solis-oval-caramelo.jpg", aurora: "/produtos/v4/aurora-hexagonal-azul.jpg", vanguard: "/produtos/v4/vanguard-preto-lateral.jpg", noir: "/produtos/v4/noir-quadrado-preto-lateral.jpg" };
 const MAIS_PEDIDOS = ["solis-oval-caramelo", "vanguard-branco", "aurora-hexagonal-azul", "solis-oval-preto", "aurora-hexagonal-nude", "vanguard-preto", "aurora-retangular", "solis-borboleta"];
-const FORMATOS: [string, string, string][] = [
-  ["Oval", "solis-oval-preto", "Solis Oval"],
-  ["Gatinho", "solis-gatinho", "Solis Gatinho"],
-  ["Borboleta", "solis-borboleta", "Solis Borboleta"],
-  ["Hexagonal", "aurora-hexagonal-nude", "Aurora Hexagonal"],
-  ["Quadrado", "aurora-quadrado", "Aurora Quadrado"],
-  ["Retangular", "aurora-retangular", "Aurora Retangular"],
-  ["Máscara", "vanguard-branco", "Vanguard"],
-]
 
 export default async function Home() {
   const all = (await getProducts()).map(toView);
   const pick = (slugs: string[]) => slugs.map((s) => all.find((p) => p.slug === s)).filter((p) => !!p);
   const cols = Object.keys(COLECOES) as Colecao[];
+  // Só os que dá pra comprar agora; se sobrarem poucos, a faixa some.
+  // "Por formato": só formatos com algum óculos disponível, com a foto de um deles.
+  const disponiveis = all.filter((p) => p.estoque !== 0);
+  const formatos = FORMATOS.flatMap((f) => {
+    const lista = disponiveis.filter((p) => p.formato === f);
+    return lista.length ? [{ f, p: lista[0], n: lista.length }] : [];
+  });
+  const maisPedidos = pick(MAIS_PEDIDOS).filter((p) => p.estoque !== 0);
   const daColecao = (c: Colecao) => all.filter((p) => p.colecao === c);
   const hero: HeroItem[] = cols.flatMap((c) => {
     const p = all.find((x) => x.slug === DESTAQUE[c]) ?? daColecao(c)[0];
@@ -70,32 +68,12 @@ export default async function Home() {
       </section>
 
       <section className="sec">
-        <div className="wrap">
-          <div className="sec-head"><div><div className="eyebrow">Quatro coleções</div><h2 className="h2">Escolha a sua luz</h2></div></div>
-          <div className="tiles">
-            {cols.map((c) => {
-              const k = COLECOES[c];
-              return (
-                <Link key={c} className="tile" href={`/colecao/${c}`}>
-                  <Image src={CAPA[c]} alt={`Coleção ${k.nome}`} fill sizes="(min-width:900px) 33vw, 100vw" />
-                  <div className="tile-top">
-                    <span className={`chip ${k.linha === "esportivo" ? "dark" : ""}`}>{daColecao(c).length} {daColecao(c).length === 1 ? "modelo" : "modelos"}</span>
-                    <span className="chip chip-y"><s className="de">{brl(k.precoDe)}</s>{brl(k.preco)}</span>
-                  </div>
-                  <div className="tile-txt">
-                    <div><h3 className="display">{k.nome}</h3><p>{k.resumo}</p></div>
-                    <span className="go"><Icon name="arrow" /></span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+        <div className="wrap"><Vitrine items={all} /></div>
       </section>
 
-      <section className="sec" style={{ paddingTop: 0 }}>
-        <div className="wrap"><Rail items={pick(MAIS_PEDIDOS)} eyebrow="Os mais pedidos" title="Pra começar" /></div>
-      </section>
+      {maisPedidos.length >= 3 && <section className="sec" style={{ paddingTop: 0 }}>
+        <div className="wrap"><Rail items={maisPedidos} eyebrow="Os mais pedidos" title="Pra começar" /></div>
+      </section>}
 
       <section className="props">
         <div className="wrap">
@@ -110,15 +88,12 @@ export default async function Home() {
         <div className="wrap">
           <div className="sec-head"><div><div className="eyebrow">Ache o seu</div><h2 className="h2">Por formato</h2></div></div>
           <div className="shapes">
-            {FORMATOS.map(([f, slug, ex]) => {
-              const p = all.find((x) => x.slug === slug);
-              return (
-                <Link key={f} className="shape" href={`/colecao?formato=${encodeURIComponent(f)}`}>
-                  <div className="shape-img">{p && <Image src={p.imagem} alt="" width={400} height={400} />}</div>
-                  <b>{f}</b><span>{ex}</span>
-                </Link>
-              );
-            })}
+            {formatos.map(({ f, p, n }) => (
+              <Link key={f} className="shape" href={`/colecao?formato=${encodeURIComponent(f)}`}>
+                <div className="shape-img"><Image src={p.imagem} alt="" width={400} height={400} /></div>
+                <b>{f}</b><span>{n} {n === 1 ? "modelo" : "modelos"}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

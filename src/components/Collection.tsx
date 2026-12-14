@@ -16,7 +16,9 @@ export function Collection({ linha, items, lead }: { linha: L; items: ProductVie
   const sp = useSearchParams();
   const router = useRouter();
   const formato = sp.get("formato");
-  const list = items.filter((p) => (linha === "todos" || linha === "novidades" || p.colecao === linha) && (!formato || p.formato === formato));
+  const filtrados = items.filter((p) => (linha === "todos" || linha === "novidades" || p.colecao === linha) && (!formato || p.formato === formato));
+  // Disponíveis primeiro; os "Volta em breve" vão pro fim da lista.
+  const list = [...filtrados.filter((p) => p.estoque !== 0), ...filtrados.filter((p) => p.estoque === 0)];
   const setFormato = (f: string | null) => {
     const q = f && f !== formato ? `?formato=${encodeURIComponent(f)}` : "";
     router.replace(HREF[linha] + q, { scroll: false });
