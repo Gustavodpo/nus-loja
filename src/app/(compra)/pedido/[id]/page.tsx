@@ -60,6 +60,9 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
           {o.itens.map((i) => (
             <div key={i.slug} className="sum-row"><span>{i.qtd}× {i.nome}</span><span className="price">{brl(i.preco_unit * i.qtd)}</span></div>
           ))}
+          {Number(o.desconto) > 0 && (
+            <div className="sum-row"><span>{o.cupom ? `Cupom ${o.cupom}` : "Desconto"}</span><span className="ok">−{brl(Number(o.desconto))}</span></div>
+          )}
           <div className="sum-row total"><span>Total</span><span className="price">{brl(o.total)}</span></div>
         </div>
         <Link href={falhou ? "/checkout" : "/colecao"} className="link-arrow">
