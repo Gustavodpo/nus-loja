@@ -38,7 +38,7 @@ body{margin:0}
   --line-strong:rgba(18,18,18,.22);
   --ok:#1F7A4D;
   --f-display:var(--font-bricolage),"Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
-  --f-accent:var(--font-instrument),"Instrument Serif", Georgia, serif;
+  --f-accent:var(--font-accent),"Fraunces", Georgia, serif;
   --f-ui:var(--font-geist),"Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono:var(--font-geist-mono),"Geist Mono", ui-monospace, Menlo, monospace;
   --wrap:1680px;
