@@ -9,8 +9,8 @@ import type { ProductView } from "@/lib/pricing";
 import { ProductCard } from "./ProductCard";
 
 type L = ColecaoOuTodos | "novidades";
-const TITULO: Record<L, string> = { novidades: CAMPANHA.nome, todos: "Todos", solis: "Solis", aurora: "Aurora", vanguard: "Vanguard" };
-const HREF: Record<L, string> = { novidades: "/novidades", todos: "/colecao", solis: "/colecao/solis", aurora: "/colecao/aurora", vanguard: "/colecao/vanguard" };
+const TITULO: Record<L, string> = { novidades: CAMPANHA.nome, todos: "Todos", solis: "Solis", aurora: "Aurora", vanguard: "Vanguard", noir: "Noir" };
+const HREF: Record<L, string> = { novidades: "/novidades", todos: "/colecao", solis: "/colecao/solis", aurora: "/colecao/aurora", vanguard: "/colecao/vanguard", noir: "/colecao/noir" };
 
 export function Collection({ linha, items, lead }: { linha: L; items: ProductView[]; lead: string }) {
   const sp = useSearchParams();

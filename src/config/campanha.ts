@@ -66,10 +66,9 @@ export const CAMPANHA: Campanha = {
       mobile: "/campanha/nova-colecao/nus-aurora-noir-mobile.webp",
       alt: "Óculos NUS Noir quadrado preto sobre pedra escura",
       rotulo: "Noir",
-      frase: "Pra quem é diferente de propósito.",
+      frase: "Os diferentes. Fogem do comum.",
       tema: "escuro",
-      // Linha Noir ainda não existe no catálogo; quando existir, ligar:
-      // link: { texto: "Linha Noir", href: "/colecao/noir" },
+      link: { texto: "Linha Noir", href: "/colecao/noir" },
     },
     {
       desktop: "/campanha/nova-colecao/nus-vanguard-pista-desktop.webp",

@@ -79,7 +79,6 @@ export const PRODUCTS: Product[] = [
   { slug: "aurora-retangular", nome: "Aurora Retangular", colecao: "aurora", linha: "casual", formato: "Retangular", armacao: "Cristal transparente", lente: "Fumê", cor: "#E7E7E2", imagem: img("aurora-retangular"), imagemAlt: img("aurora-retangular-lateral"), descricao: "Retangular em acetato cristal. Leve, limpo e com lente escura.", ativo: true, ordem: 9 },
   // Aurora — modelos novos (fotos 12/12)
   { slug: "aurora-redondo-verde", nome: "Aurora Redondo Verde", colecao: "aurora", linha: "casual", formato: "Redondo", armacao: "Verde oliva translúcido", lente: "Fumê", cor: "#4B5A2A", imagem: img("aurora-redondo-verde"), imagemAlt: img("aurora-redondo-verde-lateral"), descricao: "Redondo de aro grosso em acetato verde oliva translúcido, com rebites na frente e lente fumê.", chegouEm: "2026-12-14", ativo: true, ordem: 9.1 },
-  { slug: "aurora-largo-preto", nome: "Aurora Largo Preto", colecao: "aurora", linha: "casual", formato: "Quadrado", armacao: "Preto brilho", lente: "Fumê", cor: "#0E0E0E", imagem: img("aurora-largo-preto"), imagemAlt: img("aurora-largo-preto-lateral"), descricao: "Quadrado de aro largo em preto brilho, com rebites na frente e lente fumê.", chegouEm: "2026-12-14", ativo: true, ordem: 9.2 },
   { slug: "aurora-classico", nome: "Aurora Clássico", colecao: "aurora", linha: "casual", formato: "Quadrado", armacao: "Preto com aro prateado", lente: "Fumê", cor: "#141414", cor2: "#B9BBBE", imagem: img("aurora-classico"), imagemAlt: img("aurora-classico-lateral"), descricao: "Meio aro clássico: sobrancelha em acetato preto, aro inferior em metal prateado e lente fumê.", chegouEm: "2026-12-14", ativo: true, ordem: 9.3 },
   // Coleção Vanguard (esportivo)
   { slug: "vanguard-branco", nome: "Vanguard", variante: "Branco", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Branco com hastes magenta", lente: "Espelhada multicolor", cor: "#F4F4F2", cor2: "#9E4F78", imagem: img("vanguard-branco"), imagemAlt: img("vanguard-branco-lateral"), descricao: "Máscara esportiva branca com detalhes rosa e lente espelhada multicolor.", ativo: true, ordem: 10 },
@@ -89,6 +88,8 @@ export const PRODUCTS: Product[] = [
   { slug: "vanguard-meio-aro-rosa", nome: "Vanguard Meio Aro Rosa", colecao: "vanguard", linha: "esportivo", formato: "Meio aro", armacao: "Preto fosco", lente: "Espelhada rosa", cor: "#1A1A1A", cor2: "#D8A9B8", imagem: img("vanguard-meio-aro-rosa"), imagemAlt: img("vanguard-meio-aro-rosa-lateral"), descricao: "Esportivo meio aro em preto fosco, com lente espelhada rosa.", chegouEm: "2026-12-14", ativo: true, ordem: 12.1 },
   { slug: "vanguard-meio-aro-bronze", nome: "Vanguard Meio Aro Bronze", colecao: "vanguard", linha: "esportivo", formato: "Meio aro", armacao: "Preto fosco", lente: "Espelhada bronze", cor: "#1A1A1A", cor2: "#8A5A22", imagem: img("vanguard-meio-aro-bronze"), imagemAlt: img("vanguard-meio-aro-bronze-lateral"), descricao: "Esportivo meio aro em preto fosco, com lente espelhada bronze.", chegouEm: "2026-12-14", ativo: true, ordem: 12.2 },
   { slug: "vanguard-clip", nome: "Vanguard Clip", colecao: "vanguard", linha: "esportivo", formato: "Máscara", armacao: "Preto brilho, com clip interno", lente: "Espelhada bronze", cor: "#141414", cor2: "#8A7A3A", imagem: img("vanguard-clip"), imagemAlt: img("vanguard-clip-lateral"), descricao: "Máscara esportiva de lente única com clip interno, em preto brilho e lente espelhada bronze.", chegouEm: "2026-12-14", ativo: true, ordem: 12.3 },
+  // Coleção Noir (os diferentes, Gusta 14/12)
+  { slug: "noir-quadrado-preto", nome: "Noir Quadrado Preto", colecao: "noir", linha: "casual", formato: "Quadrado", armacao: "Preto brilho", lente: "Fumê", cor: "#0E0E0E", imagem: img("noir-quadrado-preto"), imagemAlt: img("noir-quadrado-preto-lateral"), descricao: "Quadrado de aro largo em preto brilho, com placa metálica na haste e lente fumê.", chegouEm: "2026-12-14", ativo: true, ordem: 13 },
 ];
 
 /** Slugs antigos → novos, para redirecionar links já compartilhados. */
@@ -125,6 +126,8 @@ export const SLUGS_ANTIGOS: Record<string, string> = {
   "aurora-1": "aurora-hexagonal-azul", "aurora-2": "aurora-hexagonal-nude", "aurora-3": "aurora-hexagonal-preto",
   "aurora-4": "aurora-quadrado", "aurora-5": "aurora-retangular",
   "vanguard-1": "vanguard-branco", "vanguard-2": "vanguard-preto", "vanguard-3": "vanguard-preto",
+  // Aurora Largo Preto virou Noir (14/12)
+  "aurora-largo-preto": "noir-quadrado-preto",
 };
 
 export const FORMATOS = ["Oval", "Gatinho", "Borboleta", "Hexagonal", "Quadrado", "Retangular", "Redondo", "Máscara", "Meio aro"] as const;

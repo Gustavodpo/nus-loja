@@ -11,7 +11,7 @@ export default async function Page() {
   const items = ultimaLeva((await getProducts()).map(toView));
   return (
     <Suspense>
-      <Collection linha="novidades" items={items} lead={`A nova coleção ${CAMPANHA.nome}: os modelos que acabaram de chegar, nas linhas Solis, Aurora e Vanguard. Frete grátis pra todo o Brasil.`} />
+      <Collection linha="novidades" items={items} lead={`A nova coleção ${CAMPANHA.nome}: os modelos que acabaram de chegar, nas linhas Solis, Aurora, Vanguard e Noir. Frete grátis pra todo o Brasil.`} />
     </Suspense>
   );
 }
