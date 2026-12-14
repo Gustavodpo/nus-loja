@@ -683,3 +683,9 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 .card.soldout:hover .card-img img.has-alt:not(.alt){opacity:0}
 .card.soldout:hover .card-img img.alt{opacity:.45}
 .gallery.soldout .g-main > *:not(.g-hint),.gallery.soldout .thumbs img{opacity:.5}
+
+/* Home: vitrine "Escolha a sua luz" (só óculos disponíveis, abas por linha) */
+.vit-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 24px;padding-bottom:2px}
+.vit-tabs::-webkit-scrollbar{display:none}
+.vit-tabs small{margin-left:4px;opacity:.55;font-size:12px}
+.vit-more{display:flex;justify-content:center;margin-top:36px}
