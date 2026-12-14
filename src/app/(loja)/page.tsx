@@ -1,3 +1,4 @@
+import { MODELOS_3D } from "@/data/modelos3d";
 import Image from "next/image";
 import Link from "next/link";
 import { Hero3D, type HeroItem } from "@/components/Hero3D";
@@ -11,9 +12,9 @@ import { brl } from "@/lib/format";
 import { toView } from "@/lib/pricing";
 
 /** Modelo de destaque (3D) de cada coleção na abertura. */
-const DESTAQUE: Record<Colecao, string> = { solis: "solis-oval-caramelo", aurora: "aurora-hexagonal-azul", vanguard: "vanguard-preto" };
+const DESTAQUE: Record<Colecao, string> = { solis: "solis-oval-caramelo", aurora: "aurora-hexagonal-azul", vanguard: "vanguard-preto", noir: "noir-quadrado-preto" };
 /** Foto do card de cada coleção. */
-const CAPA: Record<Colecao, string> = { solis: "/produtos/v4/solis-oval-caramelo.jpg", aurora: "/produtos/v4/aurora-hexagonal-azul.jpg", vanguard: "/produtos/v4/vanguard-preto-lateral.jpg" };
+const CAPA: Record<Colecao, string> = { solis: "/produtos/v4/solis-oval-caramelo.jpg", aurora: "/produtos/v4/aurora-hexagonal-azul.jpg", vanguard: "/produtos/v4/vanguard-preto-lateral.jpg", noir: "/produtos/v4/noir-quadrado-preto-lateral.jpg" };
 const MAIS_PEDIDOS = ["solis-oval-caramelo", "vanguard-branco", "aurora-hexagonal-azul", "solis-oval-preto", "aurora-hexagonal-nude", "vanguard-preto", "aurora-retangular", "solis-borboleta"];
 const FORMATOS: [string, string, string][] = [
   ["Oval", "solis-oval-preto", "Solis Oval"],
@@ -32,7 +33,8 @@ export default async function Home() {
   const daColecao = (c: Colecao) => all.filter((p) => p.colecao === c);
   const hero: HeroItem[] = cols.flatMap((c) => {
     const p = all.find((x) => x.slug === DESTAQUE[c]) ?? daColecao(c)[0];
-    return p ? [{ colecao: c, p, total: daColecao(c).length }] : [];
+    // A abertura 3D só mostra coleções cujo destaque tem modelo 3D.
+    return p && MODELOS_3D[p.slug] ? [{ colecao: c, p, total: daColecao(c).length }] : [];
   });
 
   return (
@@ -69,15 +71,15 @@ export default async function Home() {
 
       <section className="sec">
         <div className="wrap">
-          <div className="sec-head"><div><div className="eyebrow">Três coleções</div><h2 className="h2">Escolha a sua luz</h2></div></div>
-          <div className="tiles tiles-3">
+          <div className="sec-head"><div><div className="eyebrow">Quatro coleções</div><h2 className="h2">Escolha a sua luz</h2></div></div>
+          <div className="tiles">
             {cols.map((c) => {
               const k = COLECOES[c];
               return (
                 <Link key={c} className="tile" href={`/colecao/${c}`}>
                   <Image src={CAPA[c]} alt={`Coleção ${k.nome}`} fill sizes="(min-width:900px) 33vw, 100vw" />
                   <div className="tile-top">
-                    <span className={`chip ${k.linha === "esportivo" ? "dark" : ""}`}>{daColecao(c).length} modelos</span>
+                    <span className={`chip ${k.linha === "esportivo" ? "dark" : ""}`}>{daColecao(c).length} {daColecao(c).length === 1 ? "modelo" : "modelos"}</span>
                     <span className="chip chip-y"><s className="de">{brl(k.precoDe)}</s>{brl(k.preco)}</span>
                   </div>
                   <div className="tile-txt">
