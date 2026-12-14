@@ -1,6 +1,10 @@
 import "server-only";
 import { PRODUCTS, type Product } from "@/data/products";
 import { estoqueAtual } from "@/lib/estoque";
+import { STORE } from "@/config/store";
+
+const ehNovidade = (p: Product) =>
+  !!p.chegouEm && Date.now() - Date.parse(p.chegouEm) < STORE.novidadeDias * 86_400_000;
 
 /**
  * Lista os produtos ativos. Fonte: o catálogo em src/data/products.ts
@@ -10,7 +14,7 @@ export async function getProducts(): Promise<Product[]> {
   const est = await estoqueAtual();
   return PRODUCTS.filter((p) => p.ativo)
     .sort((x, y) => x.ordem - y.ordem)
-    .map((p) => (p.slug in est ? { ...p, estoque: est[p.slug] } : p));
+    .map((p) => ({ ...p, novidade: ehNovidade(p), ...(p.slug in est ? { estoque: est[p.slug] } : {}) }));
 }
 
 export async function getProduct(slug: string) {

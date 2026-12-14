@@ -31,7 +31,8 @@ export default async function ProductPage({ params }: Props) {
   const all = (await getProducts()).map(toView);
   const p = (await getProductsCompra()).map(toView).find((x) => x.slug === slug);
   if (!p) notFound();
-  const familia = p.variante ? all.filter((x) => x.nome === p.nome) : [p];
+  // Seletor de cor só junta produtos com o MESMO `grupo` (mesma armação, confirmada pelo Gusta).
+  const familia = p.grupo ? all.filter((x) => x.grupo === p.grupo) : [p];
   const related = all.filter((x) => x.slug !== p.slug && (x.linha === p.linha || x.formato === p.formato)).slice(0, 4);
 
   const jsonLd = {

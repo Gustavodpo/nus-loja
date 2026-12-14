@@ -41,6 +41,9 @@ export const STORE = {
   /** Minutos até o Pix expirar (mostrado na página do pedido). */
   pixExpiraMin: 30,
 
+  /** Dias que um modelo novo fica com a etiqueta "Acabou de chegar" (ver chegouEm em products.ts). */
+  novidadeDias: 30,
+
   /** Dias para troca/devolução (CDC exige no mínimo 7 em compra online). */
   diasTroca: 7,
 
