@@ -98,19 +98,20 @@ export const PRODUCTS: Product[] = [
  * ESTOQUE_CONTADO_EM. Para atualizar: troque os números e a data.
  * Modelo fora da lista = sem controle de estoque.
  */
-export const ESTOQUE_CONTADO_EM = "2026-11-30T22:21:00Z";
+// 14/12: Gusta pediu "Volta em breve" em todos os 12 modelos antigos.
+export const ESTOQUE_CONTADO_EM = "2026-12-14T12:10:00Z";
 export const ESTOQUE: Record<string, number> = {
-  "solis-gatinho": 1, // Solis 1
-  "solis-oval-caramelo": 2, // Solis 2
-  "solis-oval-preto": 2, // Solis 3
-  "solis-borboleta": 2, // Solis 4
-  "aurora-hexagonal-azul": 1, // Aurora 1
+  "solis-gatinho": 0, // Solis 1
+  "solis-oval-caramelo": 0, // Solis 2
+  "solis-oval-preto": 0, // Solis 3
+  "solis-borboleta": 0, // Solis 4
+  "aurora-hexagonal-azul": 0, // Aurora 1
   "aurora-hexagonal-nude": 0, // Aurora 2 (1 com avaria, não vender)
-  "aurora-hexagonal-preto": 2, // Aurora 3
-  "aurora-quadrado": 1, // Aurora 4
-  "aurora-retangular": 1, // Aurora 5
-  "vanguard-branco": 2, // Vanguard 1
-  "vanguard-preto": 1, // Vanguard 2
+  "aurora-hexagonal-preto": 0, // Aurora 3
+  "aurora-quadrado": 0, // Aurora 4
+  "aurora-retangular": 0, // Aurora 5
+  "vanguard-branco": 0, // Vanguard 1
+  "vanguard-preto": 0, // Vanguard 2
   "vanguard-grafite": 0, // Vanguard 3 (fora da vitrine)
 };
 

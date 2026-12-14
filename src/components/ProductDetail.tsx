@@ -29,7 +29,7 @@ export function Gallery({ p }: { p: ProductView }) {
   const zoom = hover || cur.detail;
 
   return (
-    <div className="gallery">
+    <div className={`gallery${p.estoque === 0 ? " soldout" : ""}`}>
       <div className="thumbs">
         {imgs.map((m, i) => (
           <button key={i} className={`thumb ${i === sel ? "on" : ""} ${m.detail ? "detail" : ""}`} aria-label={m.label} onClick={() => { setSel(i); setOrigin(m.detail ? "70% 46%" : undefined); }}>
