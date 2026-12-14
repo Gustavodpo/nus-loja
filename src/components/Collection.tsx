@@ -7,15 +7,15 @@ import type { ColecaoOuTodos } from "@/lib/collection";
 import type { ProductView } from "@/lib/pricing";
 import { ProductCard } from "./ProductCard";
 
-type L = ColecaoOuTodos;
-const TITULO: Record<L, string> = { todos: "Todos", solis: "Solis", aurora: "Aurora", vanguard: "Vanguard" };
-const HREF: Record<L, string> = { todos: "/colecao", solis: "/colecao/solis", aurora: "/colecao/aurora", vanguard: "/colecao/vanguard" };
+type L = ColecaoOuTodos | "novidades";
+const TITULO: Record<L, string> = { novidades: "Novidades", todos: "Todos", solis: "Solis", aurora: "Aurora", vanguard: "Vanguard" };
+const HREF: Record<L, string> = { novidades: "/novidades", todos: "/colecao", solis: "/colecao/solis", aurora: "/colecao/aurora", vanguard: "/colecao/vanguard" };
 
 export function Collection({ linha, items, lead }: { linha: L; items: ProductView[]; lead: string }) {
   const sp = useSearchParams();
   const router = useRouter();
   const formato = sp.get("formato");
-  const list = items.filter((p) => (linha === "todos" || p.colecao === linha) && (!formato || p.formato === formato));
+  const list = items.filter((p) => (linha === "todos" || linha === "novidades" || p.colecao === linha) && (!formato || p.formato === formato));
   const setFormato = (f: string | null) => {
     const q = f && f !== formato ? `?formato=${encodeURIComponent(f)}` : "";
     router.replace(HREF[linha] + q, { scroll: false });
@@ -24,8 +24,8 @@ export function Collection({ linha, items, lead }: { linha: L; items: ProductVie
   return (
     <>
       <section className="col-hero wrap">
-        <div className="eyebrow">{linha === "todos" ? "Coleção 2026" : "Coleção"}</div>
-        <h1 className="display">{TITULO[linha]}<sup>{list.length}</sup></h1>
+        <div className="eyebrow">{linha === "todos" ? "Coleção 2026" : linha === "novidades" ? "Acabou de chegar" : "Coleção"}</div>
+        <h1 className="display">{linha === "novidades" ? "Nova coleção" : TITULO[linha]}<sup>{list.length}</sup></h1>
         <p>{lead}</p>
       </section>
       <div className="filters">
