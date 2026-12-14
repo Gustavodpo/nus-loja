@@ -665,14 +665,15 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 .hc.t-claro .hc-tabs i{background:rgba(18,18,18,.18)}
 .hc.t-claro .hc-tabs i::after{background:var(--ink)}
 @media (min-width:761px){
-  .hc{aspect-ratio:2/1;max-height:calc(100svh - 96px);min-height:520px}
+  .hc{width:100%;height:min(50vw,calc(100svh - 112px));min-height:520px}
   .hc-slides{position:absolute;inset:0;aspect-ratio:auto}
   .hc-slide img{object-position:70% 50%}
   .hc-veil{inset:0;height:auto;background:linear-gradient(90deg,rgba(18,18,18,.9) 0%,rgba(18,18,18,.65) 28%,transparent 50%)}
   .hc.t-claro .hc-veil{background:linear-gradient(90deg,rgba(241,235,224,.96) 0%,rgba(241,235,224,.75) 26%,transparent 48%)}
   .hc-copy{align-self:center;padding-block:48px;gap:20px}
-  .hc-copy > *{max-width:min(46vw,640px)}
-  .hc-copy h1{font-size:clamp(56px,6.6vw,120px)}
+  .hc-copy{max-width:none;margin-inline:0}
+  .hc-copy > *{max-width:min(40vw,640px)}
+  .hc-copy h1{font-size:clamp(52px,5.6vw,112px)}
   .hc-frase{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){.hc-slide,.hc-slide img,.hc-frase{transition:none;animation:none}.hc-slide img{transform:none}.hc-dot{animation:none}}
