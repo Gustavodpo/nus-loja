@@ -8,27 +8,25 @@ import { Icon, Sun } from "@/components/icons";
 import { Rail } from "@/components/Rail";
 import { Vitrine } from "@/components/Vitrine";
 import { COLECOES, STORE, type Colecao } from "@/config/store";
+import { FORMATOS } from "@/data/products";
 import { getProducts, ultimaLeva } from "@/lib/catalog";
 import { toView } from "@/lib/pricing";
 
 /** Modelo de destaque (3D) de cada coleção na abertura. */
 const DESTAQUE: Record<Colecao, string> = { solis: "solis-oval-caramelo", aurora: "aurora-hexagonal-azul", vanguard: "vanguard-preto", noir: "noir-quadrado-preto" };
 const MAIS_PEDIDOS = ["solis-oval-caramelo", "vanguard-branco", "aurora-hexagonal-azul", "solis-oval-preto", "aurora-hexagonal-nude", "vanguard-preto", "aurora-retangular", "solis-borboleta"];
-const FORMATOS: [string, string, string][] = [
-  ["Oval", "solis-oval-preto", "Solis Oval"],
-  ["Gatinho", "solis-gatinho", "Solis Gatinho"],
-  ["Borboleta", "solis-borboleta", "Solis Borboleta"],
-  ["Hexagonal", "aurora-hexagonal-nude", "Aurora Hexagonal"],
-  ["Quadrado", "aurora-quadrado", "Aurora Quadrado"],
-  ["Retangular", "aurora-retangular", "Aurora Retangular"],
-  ["Máscara", "vanguard-branco", "Vanguard"],
-]
 
 export default async function Home() {
   const all = (await getProducts()).map(toView);
   const pick = (slugs: string[]) => slugs.map((s) => all.find((p) => p.slug === s)).filter((p) => !!p);
   const cols = Object.keys(COLECOES) as Colecao[];
   // Só os que dá pra comprar agora; se sobrarem poucos, a faixa some.
+  // "Por formato": só formatos com algum óculos disponível, com a foto de um deles.
+  const disponiveis = all.filter((p) => p.estoque !== 0);
+  const formatos = FORMATOS.flatMap((f) => {
+    const lista = disponiveis.filter((p) => p.formato === f);
+    return lista.length ? [{ f, p: lista[0], n: lista.length }] : [];
+  });
   const maisPedidos = pick(MAIS_PEDIDOS).filter((p) => p.estoque !== 0);
   const daColecao = (c: Colecao) => all.filter((p) => p.colecao === c);
   const hero: HeroItem[] = cols.flatMap((c) => {
@@ -90,15 +88,12 @@ export default async function Home() {
         <div className="wrap">
           <div className="sec-head"><div><div className="eyebrow">Ache o seu</div><h2 className="h2">Por formato</h2></div></div>
           <div className="shapes">
-            {FORMATOS.map(([f, slug, ex]) => {
-              const p = all.find((x) => x.slug === slug);
-              return (
-                <Link key={f} className="shape" href={`/colecao?formato=${encodeURIComponent(f)}`}>
-                  <div className="shape-img">{p && <Image src={p.imagem} alt="" width={400} height={400} />}</div>
-                  <b>{f}</b><span>{ex}</span>
-                </Link>
-              );
-            })}
+            {formatos.map(({ f, p, n }) => (
+              <Link key={f} className="shape" href={`/colecao?formato=${encodeURIComponent(f)}`}>
+                <div className="shape-img"><Image src={p.imagem} alt="" width={400} height={400} /></div>
+                <b>{f}</b><span>{n} {n === 1 ? "modelo" : "modelos"}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
