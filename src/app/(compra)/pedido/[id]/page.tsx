@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon, Sun } from "@/components/icons";
 import { CopyPix, OrderPoller, PixTimer, SimularPagamento } from "@/components/OrderStatus";
+import { PONTOS, ehPonto } from "@/config/pontos";
 import { env } from "@/lib/env";
 import { brl } from "@/lib/format";
 import { codigoPedido, getOrder } from "@/lib/orders";
@@ -18,7 +19,12 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
   const falhou = ["cancelado", "recusado", "expirado"].includes(o.status);
   const aguardandoPix = o.status === "aguardando_pagamento" && o.metodo === "pix" && o.pix_payload;
 
-  const steps = [
+  const ponto = ehPonto(o.canal) ? o.canal : null;
+  const steps = ponto ? [
+    { t: "Pedido recebido", s: new Date(o.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), on: true },
+    { t: "Pagamento aprovado", s: pago ? "Confirmado" : o.metodo === "pix" ? "Assim que o Pix cair" : "Em análise", on: pago },
+    { t: `Retirado na ${PONTOS[ponto].nome}`, s: "Bom sol!", on: pago },
+  ] : [
     { t: "Pedido recebido", s: new Date(o.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), on: true },
     { t: "Pagamento aprovado", s: pago ? "Confirmado" : o.metodo === "pix" ? "Assim que o Pix cair" : "Em análise", on: pago },
     { t: "Postado nos Correios", s: o.rastreio ? `Rastreio: ${o.rastreio}` : "Você recebe o código de rastreio", on: o.status === "enviado" || o.status === "entregue" },
@@ -32,7 +38,9 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
       : o.status === "expirado"
         ? "O Pix expirou antes do pagamento. É só fazer o pedido de novo."
         : "Esse pedido foi cancelado. Se precisar de ajuda, fale com a gente."
-    : pago
+    : pago && ponto
+      ? `Pagamento de ${brl(o.total)} aprovado. Mostre esta tela ao vendedor da ${PONTOS[ponto].nome} e leve o seu óculos.`
+      : pago
       ? `Recebemos o pagamento de ${brl(o.total)}. Avisamos por e-mail quando o seu óculos for postado.`
       : `Pague o Pix de ${brl(o.total)} e o pedido é confirmado na hora.`;
 
@@ -65,7 +73,7 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
           )}
           <div className="sum-row total"><span>Total</span><span className="price">{brl(o.total)}</span></div>
         </div>
-        <Link href={falhou ? "/checkout" : "/colecao"} className="link-arrow">
+        <Link href={ponto ? `/mostruario/${ponto}` : falhou ? "/checkout" : "/colecao"} className="link-arrow">
           {falhou ? "Tentar de novo" : "Continuar comprando"} <Icon name="arrow" />
         </Link>
       </div>

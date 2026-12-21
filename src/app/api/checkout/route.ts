@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { STORE } from "@/config/store";
-import { getProductsCompra } from "@/lib/catalog";
+import { ehPonto } from "@/config/pontos";
+import { getProductsCompra, getProductsPonto } from "@/lib/catalog";
 import { aplicarPct, validarCupom } from "@/lib/cupons";
 import { onlyDigits } from "@/lib/format";
 import { codigoPedido, createOrder, marcarPago, updateOrder } from "@/lib/orders";
@@ -32,6 +33,8 @@ const schema = z.object({
     telefone: z.string().transform(onlyDigits).refine((s) => s.length >= 10 && s.length <= 11, "WhatsApp inválido"),
     cpf: z.string().transform(onlyDigits).refine(cpfValido, "CPF inválido"),
   }),
+  /** Chave do mostruário quando o cliente compra lá e leva na hora (sem entrega). */
+  retirada: z.string().refine(ehPonto, "Mostruário inválido").optional(),
   endereco: z.object({
     cep: z.string().transform(onlyDigits).refine((s) => s.length === 8, "CEP inválido"),
     rua: z.string().trim().min(2, "Informe o endereço"),
@@ -40,7 +43,12 @@ const schema = z.object({
     bairro: z.string().trim().min(1, "Informe o bairro"),
     cidade: z.string().trim().min(2, "Informe a cidade"),
     uf: z.string().trim().length(2, "UF inválida").transform((s) => s.toUpperCase()),
-  }),
+  }).optional(),
+  /** CEP e número do titular: a Asaas exige no cartão, mesmo sem entrega. */
+  cobranca: z.object({
+    cep: z.string().transform(onlyDigits).refine((s) => s.length === 8, "CEP do titular do cartão inválido"),
+    numero: z.string().trim().min(1, "Informe o número do endereço do titular"),
+  }).optional(),
   metodo: z.enum(["pix", "cartao"]),
   parcelas: z.number().int().min(1).max(12).default(1),
   cupom: z.string().trim().max(40).optional(),
@@ -60,15 +68,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ erro: parsed.error.issues[0]?.message ?? "Dados inválidos" }, { status: 400 });
   }
   const d = parsed.data;
+  const ponto = d.retirada && ehPonto(d.retirada) ? d.retirada : null;
+  if (!ponto && !d.endereco) {
+    return NextResponse.json({ erro: "Informe o endereço de entrega" }, { status: 400 });
+  }
+  if (ponto && d.metodo === "cartao" && !d.cobranca) {
+    return NextResponse.json({ erro: "Informe CEP e número do endereço do titular do cartão" }, { status: 400 });
+  }
   if (d.metodo === "cartao" && !d.cartao) {
     return NextResponse.json({ erro: "Preencha os dados do cartão" }, { status: 400 });
   }
 
-  const totais = calcularTotais(d.itens, await getProductsCompra());
+  // Mostruário: só vale o que está fisicamente lá (estoque do ponto).
+  const totais = calcularTotais(d.itens, ponto ? await getProductsPonto(ponto) : await getProductsCompra());
   if (!totais.itens.length) return NextResponse.json({ erro: "Sacola vazia" }, { status: 400 });
   const semEstoque = totais.itens.find((i) => i.product.estoque !== undefined && i.qtd > i.product.estoque);
   if (semEstoque) {
     const n = semEstoque.product.estoque ?? 0;
+    if (ponto) {
+      return NextResponse.json(
+        { erro: `${nomeCompleto(semEstoque.product)} não está mais disponível neste mostruário. Peça ajuda ao vendedor.` },
+        { status: 409 },
+      );
+    }
     return NextResponse.json(
       { erro: n > 0 ? `${nomeCompleto(semEstoque.product)}: só ${n === 1 ? "temos 1 unidade" : `temos ${n} unidades`}. Ajuste a quantidade na sacola.` : `${nomeCompleto(semEstoque.product)} volta em breve. Tire da sacola pra continuar.` },
       { status: 409 },
@@ -89,6 +111,7 @@ export async function POST(req: Request) {
 
   const order = await createOrder({
     metodo: d.metodo,
+    canal: ponto ?? "site",
     parcelas,
     subtotal: totais.subtotal,
     desconto: Math.round((totais.subtotal - total) * 100) / 100,
@@ -98,7 +121,7 @@ export async function POST(req: Request) {
     email: d.cliente.email,
     telefone: d.cliente.telefone,
     cpf: d.cliente.cpf,
-    endereco: d.endereco,
+    endereco: ponto ? null : d.endereco!,
     itens: totais.itens.map((i) => ({
       slug: i.product.slug, nome: nomeCompleto(i.product), qtd: i.qtd, preco_unit: i.unit,
     })),
@@ -115,7 +138,7 @@ export async function POST(req: Request) {
       parcelas,
       cliente: {
         nome: d.cliente.nome, email: d.cliente.email, cpf: d.cliente.cpf,
-        telefone: d.cliente.telefone, cep: d.endereco.cep, numeroEndereco: d.endereco.numero,
+        telefone: d.cliente.telefone, cep: d.endereco?.cep ?? d.cobranca?.cep, numeroEndereco: d.endereco?.numero ?? d.cobranca?.numero,
       },
       cartao: d.cartao && {
         nomeImpresso: d.cartao.nomeImpresso, numero: d.cartao.numero,
