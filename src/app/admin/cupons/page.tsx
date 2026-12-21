@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Logo } from "@/components/icons";
 import { listarCupons } from "@/lib/cupons";
 import { adminAtual } from "@/lib/supabase/server";
 import { alternarCupom, salvarCupom } from "../actions";
-import { Sair } from "../Sair";
+import { AdminHeader } from "../AdminHeader";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Cupons", robots: { index: false } };
@@ -22,12 +20,7 @@ export default async function Cupons({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <header className="ck-head">
-        <div className="wrap">
-          <Link href="/"><Logo /></Link>
-          <span className="secure"><Link href="/admin" style={{ fontWeight: 600 }}>Pedidos</Link> · {email} · <Sair /></span>
-        </div>
-      </header>
+      <AdminHeader email={email} atual="/admin/cupons" />
       <main className="wrap adm">
         <h1 className="h2" style={{ margin: "0 0 8px" }}>Cupons de desconto</h1>
         <p style={{ color: "var(--muted)", margin: "0 0 18px", maxWidth: "62ch" }}>

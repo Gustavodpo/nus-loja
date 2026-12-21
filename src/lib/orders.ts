@@ -1,4 +1,5 @@
 import "server-only";
+import type { Canal } from "@/config/pontos";
 import { supabaseConfigurado } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -26,13 +27,21 @@ export type Endereco = {
   bairro: string; cidade: string; uf: string;
 };
 
+/** pix/cartao = cobrados pela Asaas; dinheiro/maquininha = venda registrada à mão no admin. */
+export type Metodo = "pix" | "cartao" | "dinheiro" | "maquininha";
+export const METODO_LABEL: Record<Metodo, string> = {
+  pix: "Pix", cartao: "Cartão", dinheiro: "Dinheiro", maquininha: "Maquininha",
+};
+
 export type OrderItem = { slug: string; nome: string; qtd: number; preco_unit: number };
 
 export type Order = {
   id: string;
   numero: number;
   status: OrderStatus;
-  metodo: "pix" | "cartao";
+  metodo: Metodo;
+  /** "site" = entrega pelos Correios; chave de ponto = retirada na hora no mostruário. */
+  canal: Canal;
   parcelas: number;
   subtotal: number;
   desconto: number;
@@ -42,7 +51,8 @@ export type Order = {
   email: string;
   telefone: string;
   cpf: string;
-  endereco: Endereco;
+  /** null nas vendas de mostruário (sem entrega). */
+  endereco: Endereco | null;
   itens: OrderItem[];
   payment_provider: string | null;
   payment_id: string | null;
@@ -59,7 +69,12 @@ export type NewOrder = Omit<
   Order,
   | "id" | "numero" | "status" | "created_at" | "paid_at" | "shipped_at" | "rastreio"
   | "payment_provider" | "payment_id" | "pix_payload" | "pix_qr" | "pix_expira_em"
->;
+> & {
+  /** Venda presencial já recebida: nasce entregue (só o admin usa). */
+  status?: OrderStatus;
+  paid_at?: string | null;
+  shipped_at?: string | null;
+};
 
 export const codigoPedido = (n: number) => `NUS-${String(n).padStart(4, "0")}`;
 
@@ -76,9 +91,10 @@ mem.__nusSeq ??= 0;
 export async function createOrder(o: NewOrder): Promise<Order> {
   if (!supabaseConfigurado()) {
     const order: Order = {
-      ...o, id: crypto.randomUUID(), numero: ++mem.__nusSeq!, status: "aguardando_pagamento",
+      status: "aguardando_pagamento", paid_at: null, shipped_at: null,
+      ...o, id: crypto.randomUUID(), numero: ++mem.__nusSeq!,
       payment_provider: null, payment_id: null, pix_payload: null, pix_qr: null, pix_expira_em: null,
-      rastreio: null, created_at: new Date().toISOString(), paid_at: null, shipped_at: null,
+      rastreio: null, created_at: new Date().toISOString(),
     };
     mem.__nusOrders!.set(order.id, order);
     return order;
@@ -140,8 +156,16 @@ export async function listOrders(limit = 200): Promise<Order[]> {
   return data as Order[];
 }
 
-/** Marca como pago (idempotente: só muda se ainda estava aguardando). */
+/**
+ * Marca como pago (idempotente: só muda se ainda estava aguardando).
+ * Compra feita no mostruário não tem entrega: o cliente já levou o óculos,
+ * então o pedido vai direto para "entregue" (não aparece em "pra enviar").
+ */
 export async function marcarPago(order: Order) {
   if (order.status !== "aguardando_pagamento" && order.status !== "expirado") return;
-  await updateOrder(order.id, { status: "pago", paid_at: new Date().toISOString() });
+  const agora = new Date().toISOString();
+  const retirada = (order.canal ?? "site") !== "site";
+  await updateOrder(order.id, retirada
+    ? { status: "entregue", paid_at: agora, shipped_at: agora }
+    : { status: "pago", paid_at: agora });
 }

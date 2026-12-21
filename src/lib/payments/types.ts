@@ -11,8 +11,8 @@ export type Cliente = {
   email: string;
   cpf: string; // só dígitos
   telefone: string; // só dígitos
-  cep: string; // só dígitos
-  numeroEndereco: string;
+  cep?: string; // só dígitos (obrigatório no cartão)
+  numeroEndereco?: string;
 };
 
 /** Dados do cartão: trafegam direto para o gateway, nunca são salvos nem logados. */
