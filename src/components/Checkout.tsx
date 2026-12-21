@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { STORE, valorPix } from "@/config/store";
 import { brl, onlyDigits } from "@/lib/format";
+import type { ProductView } from "@/lib/pricing";
 import { useCart } from "./CartProvider";
 import { Icon } from "./icons";
 
@@ -18,8 +19,17 @@ const mVal = (v: string) => onlyDigits(v).slice(0, 4).replace(/(\d{2})(\d)/, "$1
 
 type F = Record<string, string>;
 
-export function Checkout() {
-  const { itens, subtotal, clear } = useCart();
+/**
+ * Compra no mostruário (retirada na hora): o modelo vem fixo da página do
+ * mostruário, não da sacola, e não há endereço nem entrega.
+ */
+export type Retirada = { ponto: string; nome: string; texto: string; voltar: string };
+
+export function Checkout({ retirada, itensFixos }: { retirada?: Retirada; itensFixos?: { p: ProductView; qtd: number }[] } = {}) {
+  const cart = useCart();
+  const itens = itensFixos ?? cart.itens;
+  const subtotal = itensFixos ? itensFixos.reduce((a, i) => a + i.p.preco * i.qtd, 0) : cart.subtotal;
+  const clear = itensFixos ? () => {} : cart.clear;
   const router = useRouter();
   const [f, setF] = useState<F>({});
   const [metodo, setMetodo] = useState<"pix" | "cartao">("pix");
@@ -85,7 +95,7 @@ export function Checkout() {
       <main className="view wrap ck" style={{ display: "block" }}>
         <h1 className="display">Sua sacola está vazia</h1>
         <p style={{ color: "var(--muted)" }}>Escolha um modelo antes de finalizar.</p>
-        <Link href="/colecao" className="btn btn-ink">Ver modelos <Icon name="arrow" /></Link>
+        <Link href={retirada?.voltar ?? "/colecao"} className="btn btn-ink">Ver modelos <Icon name="arrow" /></Link>
       </main>
     );
   }
@@ -96,7 +106,7 @@ export function Checkout() {
     setEnviando(true);
     if (process.env.NEXT_PUBLIC_PREVIEW === "1") {
       // Prévia estática (sem servidor): simula o pedido no navegador.
-      if (!f.em || !f.nm || !f.cpf || !f.cep || !f.num) {
+      if (!f.em || !f.nm || !f.cpf || (!retirada && (!f.cep || !f.num))) {
         setErro("Preencha e-mail, nome, CPF, CEP e número (é uma prévia, pode inventar).");
         setEnviando(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -126,7 +136,9 @@ export function Checkout() {
         body: JSON.stringify({
           itens: itens.map((i) => ({ slug: i.p.slug, qtd: i.qtd })),
           cliente: { nome: f.nm ?? "", email: f.em ?? "", telefone: f.tel ?? "", cpf: f.cpf ?? "" },
-          endereco: { cep: f.cep ?? "", rua: f.rua ?? "", numero: f.num ?? "", complemento: f.comp, bairro: f.bairro ?? "", cidade: f.cidade ?? "", uf: f.uf ?? "" },
+          ...(retirada
+            ? { retirada: retirada.ponto, cobranca: metodo === "cartao" ? { cep: f.cep ?? "", numero: f.num ?? "" } : undefined }
+            : { endereco: { cep: f.cep ?? "", rua: f.rua ?? "", numero: f.num ?? "", complemento: f.comp, bairro: f.bairro ?? "", cidade: f.cidade ?? "", uf: f.uf ?? "" } }),
           metodo,
           parcelas,
           cupom: cupom?.codigo,
@@ -152,7 +164,7 @@ export function Checkout() {
   return (
     <main className="view wrap ck">
       <form onSubmit={submit} noValidate>
-        <div className="steps"><span className="on">Sacola</span>·<span className="on">Dados e entrega</span>·<span className="on">Pagamento</span>·<span>Confirmação</span></div>
+        <div className="steps"><span className="on">{retirada ? "Modelo" : "Sacola"}</span>·<span className="on">{retirada ? "Seus dados" : "Dados e entrega"}</span>·<span className="on">Pagamento</span>·<span>Confirmação</span></div>
         <h1 className="display">Finalizar</h1>
         <p style={{ color: "var(--muted)", margin: "0 0 30px" }}>Uma página só. Leva menos de um minuto.</p>
         {erro && <div className="form-err" role="alert">{erro}</div>}
@@ -169,6 +181,12 @@ export function Checkout() {
           </div>
         </fieldset>
 
+        {retirada ? (
+        <fieldset className="fs">
+          <legend><i>2</i>Retirada</legend>
+          <div className="paybox"><div><b>{retirada.texto}.</b> Sem frete e sem espera: assim que o pagamento for aprovado, mostre a tela de confirmação ao vendedor e leve o seu óculos.</div></div>
+        </fieldset>
+        ) : (
         <fieldset className="fs">
           <legend><i>2</i>Entrega</legend>
           <div className={`field ${f.cep ? "filled" : ""}`}>
@@ -188,6 +206,7 @@ export function Checkout() {
             {field("uf", "UF", { placeholder: "GO", maxLength: 2, autoComplete: "address-level1" }, (v) => v.toUpperCase())}
           </div>
         </fieldset>
+        )}
 
         <fieldset className="fs">
           <legend><i>3</i>Pagamento</legend>
@@ -211,6 +230,12 @@ export function Checkout() {
                 {field("ccv", "Validade", { inputMode: "numeric", placeholder: "MM/AA", autoComplete: "cc-exp" }, mVal)}
                 {field("cvv", "CVV", { inputMode: "numeric", placeholder: "123", autoComplete: "cc-csc", maxLength: 4 }, (v) => onlyDigits(v))}
               </div>
+              {retirada && (
+                <div className="row c2">
+                  {field("cep", "CEP do titular do cartão", { inputMode: "numeric", placeholder: "00000-000", autoComplete: "postal-code" }, mCep)}
+                  {field("num", "Número do endereço", { placeholder: "123" })}
+                </div>
+              )}
               {STORE.parcelasMax > 1 && (
                 <div className="field">
                   <select id="parc" value={parcelas} onChange={(e) => setParcelas(+e.target.value)}>
@@ -265,7 +290,7 @@ export function Checkout() {
           {cupomMsg && <small className="cupom-err">{cupomMsg}</small>}
         </div>
         <div className="sum-row"><span>Subtotal</span><span className="price">{brl(subtotal)}</span></div>
-        <div className="sum-row"><span>Frete</span><span className="ok">Grátis</span></div>
+        <div className="sum-row"><span>{retirada ? "Retirada" : "Frete"}</span><span className="ok">{retirada ? "Na hora" : "Grátis"}</span></div>
         {metodo === "pix" && totalPix < subtotal && (
           <div className="sum-row"><span>Desconto Pix ({STORE.descontoPixPct}%)</span><span className="ok">−{brl(subtotal - totalPix)}</span></div>
         )}
@@ -274,7 +299,11 @@ export function Checkout() {
         )}
         <div className="sum-row total"><span>Total</span><span className="price">{brl(total)}</span></div>
         <div className="ship" style={{ background: "var(--sand)" }}>
-          <div className="ship-row"><Icon name="truck" /><div><b>Chega pelos Correios</b><span>Em até {STORE.prazoEntregaDias} dias. Você recebe o rastreio por e-mail e WhatsApp assim que postarmos.</span></div></div>
+          {retirada ? (
+            <div className="ship-row"><Icon name="check" /><div><b>Você leva agora</b><span>{retirada.texto}.</span></div></div>
+          ) : (
+            <div className="ship-row"><Icon name="truck" /><div><b>Chega pelos Correios</b><span>Em até {STORE.prazoEntregaDias} dias. Você recebe o rastreio por e-mail e WhatsApp assim que postarmos.</span></div></div>
+          )}
         </div>
       </aside>
     </main>

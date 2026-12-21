@@ -6,7 +6,7 @@ import { PRODUCTS } from "@/data/products";
 import { env } from "@/lib/env";
 import { carregarPainel, PERIODOS, type LinhaPainel, type Periodo } from "@/lib/painel";
 import { adminAtual } from "@/lib/supabase/server";
-import { AdminNav } from "../AdminNav";
+import { AdminHeader } from "../AdminHeader";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Painel", robots: { index: false } };
@@ -25,7 +25,8 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 const nomeOrigem = (o: string) =>
   o.startsWith("mostruario-") ? `Mostruário ${o.slice(11).replace(/-/g, " ")}` : o === "mostruario" ? "Mostruário" : o.replace(/-/g, " ");
 
-function Estoque({ v }: { v?: number }) {
+function Estoque({ v, locais }: { v?: number; locais?: string }) {
+  if (v !== undefined && locais) return <span title={locais}><Estoque v={v} /></span>;
   if (v === undefined) return <span className="pn-pill neutro" title="Este modelo ainda não tem contagem de estoque no sistema">Sem contagem</span>;
   if (v === 0) return <span className="pn-pill zero">Volta em breve</span>;
   if (v === 1) return <span className="pn-pill um">Última unidade</span>;
@@ -113,7 +114,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<S
 
   return (
     <>
-      <AdminNav atual="/admin/painel" email={email} />
+      <AdminHeader email={email} atual="/admin/painel" />
       <main className="wrap adm pn">
         <h1 className="h2" style={{ margin: "0 0 6px" }}>Painel dos óculos</h1>
         <p className="pn-dica" style={{ margin: "0 0 16px" }}>
@@ -133,7 +134,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<S
           <div className="pn-kpi"><span>Foram pra sacola</span><b>{n(tot.sacola)}</b></div>
           <div className="pn-kpi"><span>Acessos pelo mostruário e links</span><b>{n(totalScans)}</b></div>
           <div className="pn-kpi destaque"><span>Óculos vendidos</span><b>{n(tot.vendidos)}</b></div>
-          <div className="pn-kpi"><span>Peças em estoque agora</span><b>{n(tot.estoque)}</b>{semContagem > 0 && <small>{semContagem} modelos sem contagem</small>}</div>
+          <div className="pn-kpi"><span>Peças em estoque agora (todos os locais)</span><b>{n(tot.estoque)}</b>{semContagem > 0 && <small>{semContagem} modelos sem contagem</small>}</div>
         </div>
 
         <div className="pn-grid">
@@ -165,7 +166,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<S
                   <td><Barra v={l.sacola} max={maxCol.sacola} /></td>
                   <td><Barra v={l.mostruario} max={maxCol.mostruario} /></td>
                   <td><Barra v={l.vendidos} max={maxCol.vendidos} cor="amarelo" /></td>
-                  <td><Estoque v={l.estoque} /></td>
+                  <td><Estoque v={l.estoque} locais={l.estoqueLocais} /></td>
                 </tr>
               ))}
             </tbody>

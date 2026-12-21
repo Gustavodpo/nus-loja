@@ -731,3 +731,19 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 .vit-tabs::-webkit-scrollbar{display:none}
 .vit-tabs small{margin-left:4px;opacity:.55;font-size:12px}
 .vit-more{display:flex;justify-content:center;margin-top:36px}
+
+/* Admin: impressão (estoque) */
+.only-print{display:none}
+@media print{
+  .no-print,.wa-fab{display:none!important}
+  .only-print{display:initial}
+  td.only-print,th.only-print{display:table-cell}
+  div.only-print{display:block}
+  html,body,.adm table{background:#fff!important}
+  .adm{padding:0}
+  .adm table{font-size:11pt;border-radius:0}
+  .adm th,.adm td{padding:5px 8px;border-bottom:1px solid #999}
+  .adm tr{break-inside:avoid}
+  .estoque .caixa{display:inline-block;width:14px;height:14px;border:1.5px solid #000;border-radius:3px}
+  @page{margin:12mm}
+}

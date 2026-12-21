@@ -5,7 +5,8 @@
  *
  * Origem: links com ?mostruario=quintal (NFC/QR do mostruário) viram
  * "mostruario-quintal"; ?origem=instagram ou ?utm_source=instagram viram
- * "instagram". A origem vale para a visita inteira (até fechar a aba).
+* "instagram". As páginas /mostruario/<ponto> (compra no ponto) contam como
+ * "mostruario-<ponto>". A origem vale para a visita inteira (até fechar a aba).
  */
 export type TipoEvento = "view" | "clique" | "sacola" | "scan";
 
@@ -18,6 +19,9 @@ const limpa = (s: string) =>
 /** Origem vinda da URL atual (ou null se o link não trouxe nenhuma). */
 export function origemDaUrl(): string | null {
   if (typeof window === "undefined") return null;
+  // Página de compra do mostruário (/mostruario/<ponto>) já diz de onde veio
+  const pt = window.location.pathname.match(/^\/mostruario\/([a-z0-9-]+)/);
+  if (pt) return limpa(`mostruario-${pt[1]}`);
   const q = new URLSearchParams(window.location.search);
   const m = q.get("mostruario");
   if (m !== null) return limpa(`mostruario-${m || "nus"}`).replace(/-$/, "");
@@ -45,6 +49,13 @@ function sessao(): string {
     gravar(K_SESSAO, s);
   }
   return s;
+}
+
+/** true só na primeira vez que a chave aparece nesta aba. */
+export function primeiraVez(k: string): boolean {
+  if (ler(k)) return false;
+  gravar(k, "1");
+  return true;
 }
 
 export function rastrear(tipo: TipoEvento, slug?: string) {

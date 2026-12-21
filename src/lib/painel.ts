@@ -1,7 +1,8 @@
 import "server-only";
 import { PRODUCTS } from "@/data/products";
 import { supabaseConfigurado } from "@/lib/env";
-import { estoqueAtual } from "@/lib/estoque";
+import { LOCAIS, nomeLocal } from "@/config/pontos";
+import { estoqueDetalhado, type EstoqueModelo } from "@/lib/estoque";
 import { nomeCompleto } from "@/lib/pricing";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -25,8 +26,10 @@ export type LinhaPainel = {
   mostruario: number;
   /** Unidades vendidas (pedido pago/enviado/entregue) no período. */
   vendidos: number;
-  /** Unidades disponíveis agora. undefined = estoque não controlado. */
+  /** Unidades disponíveis agora, somando todos os locais. undefined = estoque não controlado. */
   estoque?: number;
+  /** Ex.: "Central (envio): 2 · Mostruário Quintal: 1". */
+  estoqueLocais?: string;
 };
 
 export type Painel = {
@@ -36,11 +39,22 @@ export type Painel = {
   semBanco: boolean;
 };
 
+function estoqueDe(m?: EstoqueModelo): Pick<LinhaPainel, "estoque" | "estoqueLocais"> {
+  if (!m) return {};
+  const locais = LOCAIS.filter((l) => m[l].disponivel !== null);
+  if (!locais.length) return {};
+  return {
+    estoque: locais.reduce((a, l) => a + (m[l].disponivel ?? 0), 0),
+    estoqueLocais: locais.map((l) => `${nomeLocal(l)}: ${m[l].disponivel}`).join(" · "),
+  };
+}
+
 type Ev = { slug: string | null; tipo: string; origem: string; total: number; pessoas: number };
 
 export async function carregarPainel(periodo: Periodo): Promise<Painel> {
   const desde = periodo === "tudo" ? "2000-01-01T00:00:00Z" : new Date(Date.now() - Number(periodo) * 86_400_000).toISOString();
-  const est = await estoqueAtual();
+  let est: Record<string, EstoqueModelo> = {};
+  try { est = await estoqueDetalhado(); } catch (e) { console.error("[painel] estoque:", e instanceof Error ? e.message : e); }
   let evs: Ev[] = [];
   const vendidos: Record<string, number> = {};
   const semBanco = !supabaseConfigurado();
@@ -74,7 +88,7 @@ export async function carregarPainel(periodo: Periodo): Promise<Painel> {
     sacola: soma(p.slug, (x) => x.tipo === "sacola"),
     mostruario: soma(p.slug, (x) => doMostruario(x) && (x.tipo === "view" || x.tipo === "scan")),
     vendidos: vendidos[p.slug] ?? 0,
-    ...(p.slug in est ? { estoque: est[p.slug] } : {}),
+    ...estoqueDe(est[p.slug]),
   }));
 
   const porOrigem = new Map<string, { scans: number; vistas: number; pessoas: number }>();
