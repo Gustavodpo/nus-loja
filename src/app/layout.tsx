@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
+import { RastreioOrigem } from "@/components/Rastreio";
 import { getProductsCompra } from "@/lib/catalog";
 import { env } from "@/lib/env";
 import { toView } from "@/lib/pricing";
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <CartProvider catalog={catalog}>
           {children}
           <CartDrawer />
+          <RastreioOrigem />
         </CartProvider>
       </body>
     </html>

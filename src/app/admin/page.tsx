@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Logo } from "@/components/icons";
+import { AdminNav } from "./AdminNav";
 import { brl } from "@/lib/format";
 import { codigoPedido, listOrders, STATUS_LABEL, type OrderStatus } from "@/lib/orders";
 import { adminAtual } from "@/lib/supabase/server";
 import { atualizarPedido } from "./actions";
-import { Sair } from "./Sair";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin", robots: { index: false } };
@@ -21,12 +20,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <header className="ck-head">
-        <div className="wrap">
-          <Link href="/"><Logo /></Link>
-          <span className="secure"><Link href="/admin/cupons" style={{ fontWeight: 600 }}>Cupons</Link> · {email} · <Sair /></span>
-        </div>
-      </header>
+      <AdminNav atual="/admin" email={email} />
       <main className="wrap adm">
         <h1 className="h2" style={{ margin: "0 0 8px" }}>Pedidos</h1>
         <p style={{ color: "var(--muted)", margin: "0 0 18px" }}>
