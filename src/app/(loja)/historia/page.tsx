@@ -69,7 +69,7 @@ export default function Page() {
           </ul>
           <p className="invite-question">Você topa fazer parte dessa história com a gente?</p>
           <Link className="invite-btn" href="/colecao">VER OS MODELOS</Link>
-          <p className="invite-support">Modelos disponíveis no site. Escolha o seu e peça pelo WhatsApp.</p>
+          <p className="invite-support">Escolha o seu modelo e compre direto aqui no site.</p>
         </div>
       </Reveal>
       <Reveal id="corrente" aria-labelledby="corrente-titulo">
