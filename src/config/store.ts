@@ -72,7 +72,7 @@ export const STORE = {
   whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP || "5564992378836").replace(/\D/g, ""),
   /** Mensagem que já vem escrita quando o cliente abre o WhatsApp. */
   whatsappMensagem: "Oi, NUS! Vim pelo site e queria tirar uma dúvida.",
-  instagram: "nus.br",
+  instagram: "sejanus",
   email: "", // ex.: "contato@nus.com.br"
 } as const;
 
