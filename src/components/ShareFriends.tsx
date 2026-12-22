@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { textoIndicacao } from "@/lib/indicacao";
 import { Icon } from "./icons";
 
 /** "A corrente": indicar amigos pelo WhatsApp, compartilhar (celular) ou copiar o link. */
 export function ShareFriends({ url, label = "Indicar 5 amigos" }: { url: string; label?: string }) {
   const [copiado, setCopiado] = useState(false);
   const [podeCompartilhar, setPodeCompartilhar] = useState(false);
-  const texto = `Oi, irmão! Vem conhecer esse projeto comigo: a NUS. NUS de Jesus, que se entregou por inteiro por nós.. e agora é nossa hora. parte dos lucros dessa iniciativa vai pra caridade
-
-${url}`;
+  const texto = textoIndicacao(url);
 
   useEffect(() => {
     setPodeCompartilhar(typeof navigator !== "undefined" && typeof navigator.share === "function");
