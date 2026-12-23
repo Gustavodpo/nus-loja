@@ -109,3 +109,29 @@ create table if not exists public.stock_counts (
   primary key (slug, local)
 );
 alter table public.stock_counts enable row level security;
+
+-- Painel (/admin/painel): visualizações e cliques dos óculos -------------
+-- Gravado pelo /api/eventos (service role). Sem dados pessoais: só um id
+-- aleatório da aba. origem = "site", "mostruario-<local>", "instagram"...
+create table if not exists public.product_events (
+  id          bigint generated always as identity primary key,
+  slug        text,
+  tipo        text not null check (tipo in ('view','clique','sacola','scan')),
+  origem      text not null default 'site' check (origem ~ '^[a-z0-9-]{1,40}$'),
+  sessao      text check (char_length(sessao) <= 40),
+  created_at  timestamptz not null default now()
+);
+create index if not exists product_events_created_idx on public.product_events (created_at);
+create index if not exists product_events_slug_idx on public.product_events (slug, tipo);
+alter table public.product_events enable row level security;
+
+create or replace function public.painel_eventos(desde timestamptz)
+returns table (slug text, tipo text, origem text, total bigint, pessoas bigint)
+language sql stable security invoker set search_path = public as $$
+  select e.slug, e.tipo, e.origem, count(*)::bigint, count(distinct e.sessao)::bigint
+  from public.product_events e
+  where e.created_at >= desde
+  group by 1, 2, 3
+$$;
+revoke all on function public.painel_eventos(timestamptz) from public, anon, authenticated;
+grant execute on function public.painel_eventos(timestamptz) to service_role;

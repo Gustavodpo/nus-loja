@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { ProductCard } from "@/components/ProductCard";
+import { RastreioView } from "@/components/Rastreio";
 import { BuyBox, Gallery } from "@/components/ProductDetail";
 import { getProducts, getProductsCompra } from "@/lib/catalog";
 import { brl } from "@/lib/format";
@@ -47,6 +48,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
+      <RastreioView slug={p.slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="wrap crumbs">
         <Link href="/">Início</Link>/

@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/admin", t: "Pedidos" },
   { href: "/admin/venda", t: "Registrar venda" },
   { href: "/admin/estoque", t: "Estoque" },
+  { href: "/admin/painel", t: "Painel" },
   { href: "/admin/cupons", t: "Cupons" },
 ];
 

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ProductView } from "@/lib/pricing";
+import { rastrear } from "@/lib/rastreio";
 
 /**
  * Sacola no navegador (localStorage "nus-cart"). O preço mostrado aqui é só
@@ -75,6 +76,7 @@ export function CartProvider({ catalog, children }: { catalog: ProductView[]; ch
     const n = Math.min(qtd, max - tem);
     persist(cur ? lines.map((l) => (l.slug === slug ? { ...l, qtd: l.qtd + n } : l)) : [...lines, { slug, qtd: n }]);
     setBump((b) => b + 1);
+    rastrear("sacola", slug);
     toast(n < qtd ? `Só tinha ${max} em estoque: ${max} na sacola` : `${p.nomeCompleto} foi pra sacola`);
   };
   const setQtd = (slug: string, qtd: number) => {
