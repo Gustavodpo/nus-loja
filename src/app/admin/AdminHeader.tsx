@@ -20,7 +20,7 @@ export function AdminHeader({ email, atual }: { email: string; atual: string }) 
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} style={{ fontWeight: l.href === atual ? 700 : 500, textDecoration: l.href === atual ? "underline" : "none" }}>{l.t}</Link>
           ))}
-          <span style={{ color: "var(--muted)" }}>{email}</span> <Sair />
+          <Link href="/admin/senha" title="Trocar senha" style={{ color: "var(--muted)", fontWeight: atual === "/admin/senha" ? 700 : 400 }}>{email} (trocar senha)</Link> <Sair />
         </span>
       </div>
     </header>
