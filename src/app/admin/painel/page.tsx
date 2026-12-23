@@ -97,6 +97,14 @@ export default async function Painel({ searchParams }: { searchParams: Promise<S
   // Procurados que estão acabando: estoque 0 ou 1 e alguém olhou no período
   const atencao = linhas.filter((l) => l.estoque !== undefined && l.estoque <= 1 && l.vistas + l.cliques > 0).sort(por((l) => l.vistas + l.cliques)).slice(0, 5);
 
+  // Potenciais vendáveis: à venda, com interesse (vistas, cliques, sacola) e pouca venda.
+  // Sacola pesa mais porque é quem quase comprou.
+  const interesse = (l: LinhaPainel) => l.vistas + l.cliques + 3 * l.sacola;
+  const potenciais = linhas
+    .filter((l) => disponivel(l) && interesse(l) > 0 && l.vendidos <= 1)
+    .sort(por(interesse))
+    .slice(0, 5);
+
   const valorCol = (l: LinhaPainel, c: Coluna) => (c === "estoque" ? (l.estoque ?? -1) : l[c]);
   const tabela = [...linhas].sort((a, b) => valorCol(b, ordem) - valorCol(a, ordem) || a.nome.localeCompare(b.nome));
   const maxCol = Object.fromEntries((Object.keys(COLUNAS) as Coluna[]).map((c) => [c, Math.max(1, ...linhas.map((l) => valorCol(l, c)))])) as Record<Coluna, number>;
@@ -138,6 +146,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<S
         </div>
 
         <div className="pn-grid">
+          <Lista titulo="Potenciais vendáveis" dica="À venda, com muita gente olhando ou pondo na sacola e no máximo 1 venda no período. Bons pra divulgar ou pôr no mostruário. O número soma vistas, cliques e sacola (sacola vale 3)." itens={potenciais} valor={interesse} vazio="Aparece assim que o site registrar as primeiras visitas." />
           <Lista titulo="Mais olhados" dica="Páginas do óculos abertas no site." itens={maisVistos} valor={(l) => l.vistas} vazio="Ainda ninguém abriu um óculos neste período." />
           <Lista titulo="Mais vendidos" dica="Unidades em pedidos pagos." itens={maisVendidos} valor={(l) => l.vendidos} vazio="Nenhuma venda paga neste período." cor="amarelo" />
           <Lista titulo="Mais olhados no mostruário" dica="Pessoas que chegaram pelo NFC/QR do mostruário." itens={maisMostruario} valor={(l) => l.mostruario} vazio="Nenhum acesso pelo mostruário ainda. Gere os links aqui embaixo." />
