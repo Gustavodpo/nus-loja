@@ -7,6 +7,7 @@ import { env } from "@/lib/env";
 import { carregarPainel, PERIODOS, type LinhaPainel, type Periodo } from "@/lib/painel";
 import { adminAtual } from "@/lib/supabase/server";
 import { AdminHeader } from "../AdminHeader";
+import { AoVivo } from "./AoVivo";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Painel", robots: { index: false } };
@@ -134,6 +135,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<S
           {(Object.keys(PERIODOS) as Periodo[]).map((p) => (
             <Link key={p} href={url({ periodo: p })} className={`fchip ${p === periodo ? "on" : ""}`}>{PERIODOS[p]}</Link>
           ))}
+          <AoVivo />
         </div>
 
         <div className="pn-kpis">
