@@ -1,15 +1,18 @@
 import { MODELOS_3D } from "@/data/modelos3d";
 import Image from "next/image";
 import Link from "next/link";
+import { ContadorVidas } from "@/components/ContadorVidas";
 import { Hero3D, type HeroItem } from "@/components/Hero3D";
 import { HeroCampanha } from "@/components/HeroCampanha";
 import { CAMPANHA } from "@/config/campanha";
 import { Icon, Sun } from "@/components/icons";
+import { PreviaAcao } from "@/components/PreviaAcao";
 import { Rail } from "@/components/Rail";
 import { Vitrine } from "@/components/Vitrine";
 import { COLECOES, STORE, type Colecao } from "@/config/store";
 import { FORMATOS } from "@/data/products";
 import { getProducts, ultimaLeva } from "@/lib/catalog";
+import { acoesPublicadas, totalImpacto } from "@/lib/impacto";
 import { toView } from "@/lib/pricing";
 
 /** Modelo de destaque (3D) de cada coleção na abertura. */
@@ -18,6 +21,8 @@ const MAIS_PEDIDOS = ["solis-oval-caramelo", "vanguard-branco", "aurora-hexagona
 
 export default async function Home() {
   const all = (await getProducts()).map(toView);
+  const acoes = await acoesPublicadas();
+  const impacto = totalImpacto(acoes);
   const pick = (slugs: string[]) => slugs.map((s) => all.find((p) => p.slug === s)).filter((p) => !!p);
   const cols = Object.keys(COLECOES) as Colecao[];
   // Só os que dá pra comprar agora; se sobrarem poucos, a faixa some.
@@ -66,6 +71,21 @@ export default async function Home() {
         </div>
         <p className="hist-sign wrap">{STORE.assinatura}</p>
       </section>
+
+      {acoes.length > 0 && <section className="imp-home">
+        <div className="wrap">
+          <div>
+            <div className="eyebrow">Projeto NUS</div>
+            <ContadorVidas total={impacto.pessoas} maisDe={impacto.maisDe} legenda={false} />
+            <Link href="/impacto" className="btn btn-sun">Veja as ações <Icon name="arrow" /></Link>
+          </div>
+          <Link href={`/impacto#${acoes[0].slug}`} className="imp-home-foto">
+            <Image src={acoes[0].capa_url} alt="" fill sizes="(min-width:900px) 480px, 92vw" unoptimized={acoes[0].capa_url.startsWith("http")} />
+            {acoes[0].previa_url && <PreviaAcao src={acoes[0].previa_url} />}
+            <span>Última ação<b>{acoes[0].titulo}</b></span>
+          </Link>
+        </div>
+      </section>}
 
       <section className="sec">
         <div className="wrap"><Vitrine items={all} /></div>

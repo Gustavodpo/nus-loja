@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/admin/estoque", t: "Estoque" },
   { href: "/admin/painel", t: "Painel" },
   { href: "/admin/cupons", t: "Cupons" },
+  { href: "/admin/impacto", t: "Impacto" },
 ];
 
 /** Cabeçalho comum do admin (não sai na impressão). */
