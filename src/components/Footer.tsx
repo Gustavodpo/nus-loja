@@ -20,6 +20,7 @@ export function Footer() {
             <ul>
               <li><Link href="/colecao">Todos os modelos</Link></li>
               <li><Link href="/historia">Nossa história</Link></li>
+              <li><Link href="/impacto">Vidas impactadas</Link></li>
               <li><Link href="/colecao/solis">Coleção Solis</Link></li>
               <li><Link href="/colecao/aurora">Coleção Aurora</Link></li>
               <li><Link href="/colecao/vanguard">Coleção Vanguard</Link></li>

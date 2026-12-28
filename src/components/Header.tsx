@@ -66,6 +66,7 @@ export function Header() {
           </button>
           <nav aria-label="Principal">
             <Link href="/historia" className={on("/historia")}>História</Link>
+            <Link href="/impacto" className={on("/impacto")}>Impacto</Link>
             {COLS.map((c) => (
               <Link key={c} href={`/colecao/${c}`} className={on(`/colecao/${c}`)}>{COLECOES[c].nome}</Link>
             ))}
@@ -95,6 +96,7 @@ export function Header() {
         </div>
         <nav>
           <Link className="big" href="/historia">História <small>2019</small></Link>
+          <Link className="big" href="/impacto">Impacto</Link>
           {COLS.map((c) => (
             <Link key={c} className="big" href={`/colecao/${c}`}>{COLECOES[c].nome} <small>{conta(c)}</small></Link>
           ))}
