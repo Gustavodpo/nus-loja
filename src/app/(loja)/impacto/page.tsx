@@ -34,7 +34,7 @@ export default async function Impacto() {
           <div className="acoes">
             {acoes.map((a, i) => (
               <article key={a.slug} id={a.slug} className="acao">
-                <VideoAcao titulo={a.titulo} capa={a.capa_url} video={a.video_url} />
+                <VideoAcao titulo={a.titulo} capa={a.capa_url} video={a.video_url} previa={a.previa_url} />
                 <div className="acao-txt">
                   <div className="eyebrow">Ação {String(acoes.length - i).padStart(2, "0")} · {mesPorExtenso(a.mes)}</div>
                   <h3 className="h2">{a.titulo}</h3>
