@@ -785,6 +785,9 @@ s.de{color:var(--muted);font-weight:400;font-size:.82em;margin-right:8px;text-de
 .acao-midia{position:relative;display:block;width:100%;max-width:420px;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:var(--ink)}
 .acao-midia img{object-fit:cover}
 .acao-midia video{width:100%;height:100%;display:block}
+/* o trecho é 6:7 (cortado acima das legendas do vídeo) */
+.acao-midia.com-previa{aspect-ratio:6/7}
+.com-previa video{position:absolute;inset:0;object-fit:cover}
 .acao-play{position:absolute;left:18px;bottom:18px;display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 22px 0 16px;border-radius:99px;background:var(--sun);color:var(--ink);font-weight:600;transition:transform .3s var(--ease)}
 .acao-midia:hover .acao-play{transform:scale(1.05)}
 .acao-play svg{width:24px;height:24px;fill:currentColor}
